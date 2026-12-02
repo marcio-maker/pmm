@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HairOS Library — Editorial Técnico & Conhecimento Capilar</title>
+
+  <!-- Google Fonts: Fraunces (Editorial Display Serif), Plus Jakarta Sans (Clean Body/UI), JetBrains Mono (Technical Meta) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Fraunces"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            ivory: {
+              50: '#FFFFFF',
+              100: '#FAF8F5',
+              200: '#F2EDE4',
+              300: '#E7E2D8',
+            },
+            espresso: {
+              900: '#1C1917',
+              800: '#292524',
+              700: '#44403C',
+            },
+            stoneink: {
+              600: '#57534E',
+              500: '#78716C',
+            },
+            bronze: {
+              700: '#A16207',
+              600: '#B45309',
+              500: '#D97706',
+              100: '#FEF3C7',
+            },
+            forest: {
+              800: '#065F46',
+              700: '#047857',
+              100: '#D1FAE5',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-paper: #FAF8F5;
+      --bg-card: #FFFFFF;
+      --bg-muted: #F2EDE4;
+      --ink-primary: #1C1917;
+      --ink-secondary: #57534E;
+      --hairline: #E7E2D8;
+      --accent-bronze: #B45309;
+      --accent-forest: #065F46;
+    }
+
+    html.dark {
+      --bg-paper: #12100E;
+      --bg-card: #1B1815;
+      --bg-muted: #25211D;
+      --ink-primary: #F5F2EC;
+      --ink-secondary: #A8A29E;
+      --hairline: #2E2924;
+      --accent-bronze: #F59E0B;
+      --accent-forest: #34D399;
+    }
+
+    body {
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .editorial-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--hairline);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, background-color 0.25s ease;
+    }
+
+    .editorial-card:hover {
+      border-color: rgba(180, 83, 9, 0.35);
+      box-shadow: 0 10px 28px -12px rgba(28, 25, 23, 0.08);
+    }
+
+    html.dark .editorial-card:hover {
+      box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .surface-muted {
+      background-color: var(--bg-muted);
+    }
+
+    .border-rule {
+      border-color: var(--hairline);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .view-enter {
+      animation: viewFadeIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #1C1917 !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-bronze-600 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-5 z-[100] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ==================== STICKY EDITORIAL TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-ivory-100/92 dark:bg-[#12100E]/92 backdrop-blur-md border-b border-rule no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="h-16 sm:h-18 py-3 flex items-center justify-between gap-3 sm:gap-6">
+        <!-- Brand Mark -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left shrink-0 group">
+          <div class="w-9 h-9 rounded-lg bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 flex items-center justify-center font-serif font-bold text-xl group-hover:bg-bronze-600 group-hover:text-white transition-colors">
+            H
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-serif font-bold text-xl sm:text-2xl tracking-tight leading-none">HairOS</span>
+              <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze-600 dark:text-amber-400 font-semibold">Library</span>
+            </div>
+            <p class="hidden sm:block text-[11px] text-[var(--ink-secondary)] leading-tight mt-0.5">Editorial Técnico & Conhecimento Capilar</p>
+          </div>
+        </button>
+
+        <!-- Global Search Bar with Instant Dropdown -->
+        <div class="flex-1 max-w-xl relative">
+          <i data-lucide="search" class="w-4 h-4 text-[var(--ink-secondary)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="global-search-input"
+            type="text"
+            oninput="handleGlobalSearch(this.value)"
+            onfocus="toggleSearchDropdown(true)"
+            placeholder="Pesquisar artigos, aulas, colorimetria, visagismo, trilhas..."
+            class="w-full pl-10 pr-9 py-2 rounded-lg surface-muted border border-rule focus:border-bronze-600 text-xs sm:text-sm focus:outline-none transition"
+          />
+          <button
+            id="btn-clear-global-search"
+            onclick="clearGlobalSearch()"
+            aria-label="Limpar pesquisa"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 text-[var(--ink-secondary)]"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+
+          <!-- Instant Search Dropdown -->
+          <div id="search-instant-dropdown" class="hidden absolute left-0 right-0 mt-2 editorial-card rounded-xl shadow-xl p-2 z-50 max-h-96 overflow-y-auto">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Desktop Section Tabs & Theme Toggle -->
+        <div class="flex items-center gap-2 shrink-0">
+          <nav class="hidden md:flex items-center gap-1" id="desktop-nav">
+            <!-- Populated via JS -->
+          </nav>
+
+          <button
+            onclick="toggleDarkMode()"
+            title="Alternar tema claro / escuro"
+            aria-label="Alternar tema"
+            class="p-2.5 rounded-lg editorial-card hover:border-bronze-600/40 transition"
+          >
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="app-viewport" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-24 lg:pb-16 min-h-[75vh]">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-ivory-50/95 dark:bg-[#1B1815]/95 backdrop-blur-md border-t border-rule px-2 py-1.5 flex items-center justify-around no-print" id="mobile-bottom-nav">
+    <!-- Populated via JS -->
+  </nav>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-rule py-10 px-4 sm:px-6 lg:px-8 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--ink-secondary)]">
+      <div class="flex items-center gap-2">
+        <span class="font-serif font-bold text-base text-[var(--ink-primary)]">HairOS Library</span>
+        <span>•</span>
+        <span>Base Editorial de Pesquisa, Ciência Cosmética & Formação Técnica</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <button onclick="navigateTo('home')" class="hover:text-[var(--ink-primary)] transition">Início</button>
+        <button onclick="navigateTo('library')" class="hover:text-[var(--ink-primary)] transition">Biblioteca</button>
+        <button onclick="navigateTo('tracks')" class="hover:text-[var(--ink-primary)] transition">Trilhas</button>
+        <button onclick="navigateTo('saved')" class="hover:text-[var(--ink-primary)] transition">Salvos</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // -------------------- 8 CORE EDUCATIONAL CATEGORIES --------------------
+    const CATEGORIES = [
+      'Visagismo',
+      'Colorimetria',
+      'Cortes nacionais e internacionais',
+      'Técnicas de coloração',
+      'Tratamentos capilares',
+      'Tipos e curvaturas de cabelo',
+      'Tendências e novidades do mercado',
+      'Produtos, ferramentas e tecnologias'
+    ];
+
+    // -------------------- STRUCTURED LEARNING TRACKS (TRILHAS) --------------------
+    const LEARNING_TRACKS = [
+      {
+        id: 'trilha-visagismo',
+        title: 'Fundamentos de Visagismo & Proporção Facial',
+        level: 'Fundamentos',
+        durationLabel: '2h 15min • 4 módulos',
+        summary: 'Aprenda a ler geometria facial, temperamentos, linhas de movimento e pontos de luz para construir identidades visuais coerentes.',
+        lessons: ['les-01', 'les-02', 'les-03', 'les-04']
+      },
+      {
+        id: 'trilha-colorimetria',
+        title: 'Colorimetria Aplicada & Estrela de Oswald',
+        level: 'Intermediário',
+        durationLabel: '3h 05min • 4 módulos',
+        summary: 'Domine alturas de tom, neutralização de reflexos indesejados, oxidantes, pH e fórmulas seguras em cadeira.',
+        lessons: ['les-05', 'les-06', 'les-07', 'les-08']
+      },
+      {
+        id: 'trilha-cortes',
+        title: 'Arquitetura de Cortes: Clássicos & Tendências',
+        level: 'Intermediário',
+        durationLabel: '2h 40min • 4 módulos',
+        summary: 'Da precisão geométrica do French Bob e cortes europeus às camadas fluidas brasileiras e técnicas a seco.',
+        lessons: ['les-09', 'les-10', 'les-11', 'les-12']
+      },
+      {
+        id: 'trilha-diagnostico',
+        title: 'Diagnóstico Capilar, Cronograma & Química',
+        level: 'Avançado',
+        durationLabel: '2h 50min • 4 módulos',
+        summary: 'Avalie porosidade, elasticidade e integridade da fibra para prescrever tratamentos restauradores e protocolos de alta performance.',
+        lessons: ['les-13', 'les-14', 'les-15', 'les-16']
+      }
+    ];
+
+    // -------------------- EDUCATIONAL LESSONS & ARTICLES (16 RICH ITEMS) --------------------
+    const LIBRARY_ITEMS = [
+      {
+        id: 'les-01',
+        title: 'Leitura de Proporções Faciais e Eixos de Simetria',
+        category: 'Visagismo',
+        format: 'Artigo Técnico',
+        level: 'Fundamentos',
+        duration: '14 min de leitura',
+        author: 'Dra. Marina Lemos • Consultoria em Visagismo',
+        featured: true,
+        palette: { bg: '#F4ECE1', accent: '#B45309', secondary: '#292524', motif: 'geometry' },
+        summary: 'Como dividir o rosto em terços verticais e quintos horizontais para identificar pontos de tensão, amplitude e equilíbrio antes de tocar na tesoura.',
+        tags: ['visagismo', 'proporção facial', 'simetria', 'diagnóstico', 'consulta'],
+        keyTakeaways: [
+          'A análise dos três terços faciais (testa, nariz e queixo) orienta onde adicionar ou remover volume visual.',
+          'Linhas diagonais suavizam ângulos marcados; linhas horizontais ampliam rostos estreitos ou longos.',
+          'A consulta visual deve sempre considerar postura, tom de pele e estilo de vida do cliente.'
+        ],
+        sections: [
+          {
+            heading: 'A Anatomia Proporcional Além dos Rótulos',
+            paragraphs: [
+              'Na prática profissional de visagismo, reduzir o rosto de uma pessoa a uma única forma geométrica costuma gerar soluções rígidas. Rostos reais combinam características híbridas: por exemplo, uma testa mais ampla com mandíbula suavemente arredondada.',
+              'Observar os terços verticais permite compreender onde o olhar se concentra naturalmente. Quando o terço inferior apresenta menor projeção, camadas com leve movimento frontal ajudam a equilibrar a percepção de peso visual.'
+            ]
+          },
+          {
+            heading: 'Direção das Linhas e Ponto Focal',
+            paragraphs: [
+              'Todo corte ou penteado introduz vetores visuais. Linhas verticais alongam e conferem sobriedade; linhas ascendentes elevam a expressão; linhas suaves ao redor das maçãs do rosto destacam o olhar.',
+              'Antes de definir o comprimento final, posicione mechas de referência na altura do zigoma e da mandíbula para testar o impacto da linha em tempo real.'
+            ]
+          }
+        ],
+        table: {
+          headers: ['Característica Observada', 'Efeito Visual Buscado', 'Estratégia Técnica'],
+          rows: [
+            ['Terço superior mais amplo', 'Equilibrar a região frontal', 'Franja cortina aberta ou camadas laterais suaves'],
+            ['Rosto alongado / estreito', 'Ampliar largura horizontal', 'Volume lateral controlado e base na altura dos ombros'],
+            ['Mandíbula marcada', 'Suavizar ângulos inferiores', 'Camadas fluidas a partir do queixo com pontas leves']
+          ]
+        },
+        checklist: [
+          'Registrar a observação frontal e lateral em luz neutra antes do corte.',
+          'Validar o nível de manutenção diária que o cliente deseja assumir.',
+          'Demonstrar com mechas soltas onde ficará o ponto de maior movimento.'
+        ]
+      },
+      {
+        id: 'les-02',
+        title: 'Temperamentos, Expressão e Identidade Visual',
+        category: 'Visagismo',
+        format: 'Aula em Vídeo',
+        level: 'Fundamentos',
+        duration: '28 min de aula',
+        author: 'Rafael Mendonça • Diretor Criativo',
+        featured: false,
+        palette: { bg: '#EFECE6', accent: '#9A3412', secondary: '#1C1917', motif: 'waves' },
+        summary: 'Aula prática sobre como traduzir traços expressivos, energia e personalidade em escolhas de corte, textura e acabamento capilar.',
+        tags: ['visagismo', 'identidade', 'expressão', 'atendimento', 'estilo'],
+        videoDurationSec: 1680,
+        chapters: [
+          { time: '00:00', title: 'Abertura: Escuta Ativa e Observação Sem Julgamentos' },
+          { time: '06:45', title: 'Linhas Retas vs. Curvas na Construção da Imagem' },
+          { time: '15:20', title: 'Estudo de Caso: Transição de Visual Corporativo para Autoral' },
+          { time: '22:10', title: 'Alinhando Expectativas e Evitando Ruídos na Cadeira' }
+        ],
+        transcriptSummary: 'Nesta aula, demonstramos como conduzir os primeiros 10 minutos da consulta de visagismo utilizando perguntas abertas sobre rotina, conforto e intenção de imagem. Em seguida, analisamos como a textura natural e a precisão do acabamento reforçam uma identidade autêntica.',
+        checklist: [
+          'Fazer perguntas abertas sobre como o cliente se sente no espelho hoje.',
+          'Evitar imposições estéticas desconectadas da rotina real.',
+          'Documentar a decisão visual antes de iniciar qualquer etapa técnica.'
+        ]
+      },
+      {
+        id: 'les-03',
+        title: 'Harmonização de Coloração com Subtom de Pele',
+        category: 'Visagismo',
+        format: 'Guia Prático',
+        level: 'Intermediário',
+        duration: '12 min de leitura',
+        author: 'Camila Vasconcelos • Especialista em Cor & Imagem',
+        featured: false,
+        palette: { bg: '#F7EFE4', accent: '#B45309', secondary: '#44403C', motif: 'color' },
+        summary: 'Guia objetivo para identificar subtons quentes, frios e neutros e escolher temperaturas de cor que devolvam viço à pele.',
+        tags: ['visagismo', 'subtom', 'colorimetria', 'pele', 'temperatura de cor'],
+        keyTakeaways: [
+          'Subtom refere-se à temperatura interna da pele e não apenas ao bronzeado superficial.',
+          'Reflexos dourados, acobreados e mel aquecem; reflexos acinzentados, irisados e perolados trazem neutralidade ou frescor.',
+          'Testar cartelas de cor próximas ao rosto sob luz do dia evita escolhas artificiais.'
+        ],
+        sections: [
+          {
+            heading: 'Por que a Temperatura da Cor Transforma o Rosto',
+            paragraphs: [
+              'Uma tonalidade tecnicamente bem executada pode parecer opaca sobre a pele se a temperatura do reflexo competir com o subtom natural. Reflexos muito frios sobre peles com tendência a vermelhidão podem acentuar desconfortos visuais, enquanto nuances equilibradas uniformizam a aparência.'
+            ]
+          }
+        ],
+        checklist: [
+          'Avaliar o rosto sem maquiagem pesada sob luz natural ou 5000K.',
+          'Apresentar duas opções de nuance ao cliente antes da mistura final.'
+        ]
+      },
+      {
+        id: 'les-04',
+        title: 'Franjas e Molduras Faciais: Critérios de Encaixe',
+        category: 'Visagismo',
+        format: 'Artigo Técnico',
+        level: 'Intermediário',
+        duration: '11 min de leitura',
+        author: 'Dra. Marina Lemos • Consultoria em Visagismo',
+        featured: false,
+        palette: { bg: '#EDE8DF', accent: '#065F46', secondary: '#1C1917', motif: 'geometry' },
+        summary: 'Como avaliar redemoinhos frontais, densidade capilar e altura da testa para indicar franjas cortina, laterais ou retas.',
+        tags: ['franja', 'moldura facial', 'visagismo', 'redemoinho', 'corte'],
+        keyTakeaways: [
+          'Redemoinhos na linha frontal exigem comprimento e peso suficientes para não abrirem indesejadamente.',
+          'Franjas desconectadas nas laterais oferecem transição mais suave para quem testa o visual pela primeira vez.'
+        ],
+        sections: [
+          {
+            heading: 'Crescimento Natural vs. Desenho Planejado',
+            paragraphs: [
+              'O crescimento do fio na região frontal determina como a franja irá assentar após a lavagem caseira. Avaliar a direção do folículo evita frustrações após a primeira secagem sem escova.'
+            ]
+          }
+        ],
+        checklist: [
+          'Inspecionar a linha frontal e redemoinhos com os fios úmidos e penteados para baixo.',
+          'Definir a transição lateral integrando ao comprimento principal.'
+        ]
+      },
+      {
+        id: 'les-05',
+        title: 'Estrela de Oswald, Alturas de Tom e Neutralização',
+        category: 'Colorimetria',
+        format: 'Artigo Técnico',
+        level: 'Fundamentos',
+        duration: '18 min de leitura',
+        author: 'Henrique Tavares • Químico & Educador em Cor',
+        featured: true,
+        palette: { bg: '#F5EFE6', accent: '#B45309', secondary: '#1C1917', motif: 'color' },
+        summary: 'Fundamentos essenciais da colorimetria capilar: escala de alturas (1 a 10), fundo de clareamento e aplicação prática das cores complementares.',
+        tags: ['colorimetria', 'estrela de oswald', 'neutralização', 'fundo de clareamento', 'oxidante'],
+        keyTakeaways: [
+          'A altura de tom define a luminosidade (escuro ao claro); o reflexo define a direção cromática.',
+          'O fundo de clareamento expõe pigmentos residuais (vermelho, laranja, amarelo) que guiam a neutralização.',
+          'Cores opostas na estrela neutralizam excessos quando aplicadas na altura de tom correta.'
+        ],
+        sections: [
+          {
+            heading: 'A Relação Entre Altura de Tom e Fundo de Clareamento',
+            paragraphs: [
+              'Cada altura de tom carrega um fundo de clareamento característico durante a oxidação. Tentar neutralizar um fundo alaranjado na altura 7 com um pigmento azulado excessivamente escuro pode gerar opacidade ou escurecimento indesejado.'
+            ]
+          },
+          {
+            heading: 'Controle de Oxidantes e Depósito de Pigmento',
+            paragraphs: [
+              'Oxidantes de baixa volumagem (6 a 10 vol) favorecem depósito, tonalização e matização com mínima abertura de cutícula; volumagens maiores (20 a 30 vol) ampliam a capacidade de clareamento em cabelo virgem ou natural.'
+            ]
+          }
+        ],
+        table: {
+          headers: ['Altura Alvo', 'Fundo de Clareamento Típico', 'Reflexo Neutralizador / Direcionador'],
+          rows: [
+            ['Altura 6 (Louro Escuro)', 'Laranja-Avermelhado / Laranja', 'Azul / Mate (.1 / .7) conforme objetivo'],
+            ['Altura 7 (Louro Médio)', 'Laranja / Amarelo-Alaranjado', 'Azul-Violeta ou Dourado-Iridescente'],
+            ['Altura 9–10 (Louro Claríssimo)', 'Amarelo Claro / Amarelo Pálido', 'Violeta (.2) ou Pérola (.89) para suavizar amarelo']
+          ]
+        },
+        checklist: [
+          'Identificar o fundo atual e o fundo de clareamento antes de pesar a fórmula.',
+          'Respeitar o tempo de pausa recomendado pelo fabricante.'
+        ]
+      },
+      {
+        id: 'les-06',
+        title: 'Cobertura de Fios Brancos: Densidade, Base e Reflexo',
+        category: 'Colorimetria',
+        format: 'Aula em Vídeo',
+        level: 'Intermediário',
+        duration: '24 min de aula',
+        author: 'Henrique Tavares • Químico & Educador em Cor',
+        featured: false,
+        palette: { bg: '#EFEAE2', accent: '#065F46', secondary: '#292524', motif: 'color' },
+        summary: 'Como ajustar proporções entre base natural, base cosmética e reflexo para cobrir fios brancos sem deixar o resultado artificial ou opaco.',
+        tags: ['colorimetria', 'fios brancos', 'cobertura', 'base', 'fórmula'],
+        videoDurationSec: 1440,
+        chapters: [
+          { time: '00:00', title: 'Percentual de Brancos e Expectativa de Resultado' },
+          { time: '07:15', title: 'Quando Usar Base Pura (.0) vs. Mistura com Reflexo' },
+          { time: '15:40', title: 'Tempo de Pausa e Diluição em Fios Resistentes' },
+          { time: '20:05', title: 'Evitando o Efeito Escurecido nas Pontas' }
+        ],
+        transcriptSummary: 'Abordamos as diferenças entre cobertura sólida e camuflagem suave de fios brancos, explicando o papel da base .0 na ancoragem de pigmentos e como evitar sobrecarga de cor no comprimento.',
+        checklist: [
+          'Avaliar o percentual aproximado de fios brancos por quadrante.',
+          'Aplicar a mistura apenas no crescimento, puxando para as pontas apenas nos minutos finais se necessário.'
+        ]
+      },
+      {
+        id: 'les-07',
+        title: 'pH Capilar, Cutícula e Durabilidade da Cor',
+        category: 'Colorimetria',
+        format: 'Artigo Técnico',
+        level: 'Intermediário',
+        duration: '13 min de leitura',
+        author: 'Dra. Beatriz Sampaio • Tricologia & Química Cosmética',
+        featured: false,
+        palette: { bg: '#F4EFE8', accent: '#A16207', secondary: '#1C1917', motif: 'science' },
+        summary: 'Entenda como o pH alcalino abre a cutícula para a ação da cor e como a estabilização ácida final sela escamas e prolonga o brilho.',
+        tags: ['ph capilar', 'colorimetria', 'cutícula', 'brilho', 'selagem'],
+        keyTakeaways: [
+          'O cabelo íntegro apresenta pH naturalmente levemente ácido (em torno de 4,5 a 5,5).',
+          'Processos oxidativos elevam o pH para facilitar a penetração; o enxágue e a acidificação devolvem compactação.',
+          'Cutículas alinhadas refletem mais luz e reduzem a perda precoce de pigmentos.'
+        ],
+        sections: [
+          {
+            heading: 'A Dinâmica Entre Abertura e Compactação Cuticular',
+            paragraphs: [
+              'Após qualquer coloração ou descoloração, a fibra permanece temporariamente mais permeável. Finalizar o processo com produtos de pH equilibrado ou levemente ácido ajuda a reorganizar as escamas cuticulares e preservar a vivacidade da cor.'
+            ]
+          }
+        ],
+        checklist: [
+          'Enxaguar abundantemente até remoção completa de resíduos oxidantes.',
+          'Finalizar com tratamento condicionante/acidificante adequado ao estado do fio.'
+        ]
+      },
+      {
+        id: 'les-08',
+        title: 'Correção de Cor: Remoção de Pigmentos e Transições',
+        category: 'Colorimetria',
+        format: 'Guia Prático',
+        level: 'Avançado',
+        duration: '16 min de leitura',
+        author: 'Henrique Tavares • Químico & Educador em Cor',
+        featured: false,
+        palette: { bg: '#F3ECE2', accent: '#9A3412', secondary: '#1C1917', motif: 'color' },
+        summary: 'Planejamento em etapas para corrigir excesso de pigmento, faixas marcadas e transições de coloração escura para tons iluminados.',
+        tags: ['correção de cor', 'colorimetria', 'teste de mecha', 'transição de cor'],
+        keyTakeaways: [
+          'Correções de cor exigem diagnóstico honesto, teste de mecha prévio e planejamento escalonado.',
+          'Priorizar a resistência elástica do fio evita quebras severas em busca de clareamento imediato.'
+        ],
+        sections: [
+          {
+            heading: 'Diagnóstico de Histórico e Teste de Mecha',
+            paragraphs: [
+              'Sempre investigue colorações anteriores, tonalizantes diretos, descolorações e tratamentos químicos recentes. O teste de mecha revela a velocidade de abertura e a resposta estrutural real antes de iniciar o procedimento completo.'
+            ]
+          }
+        ],
+        checklist: [
+          'Realizar teste de mecha em área discreta antes de fechar o plano.',
+          'Comunicar ao cliente quando a transição exigir mais de uma sessão.'
+        ]
+      },
+      {
+        id: 'les-09',
+        title: 'French Bob vs. Italian Bob: Estrutura e Caimento',
+        category: 'Cortes nacionais e internacionais',
+        format: 'Artigo Técnico',
+        level: 'Intermediário',
+        duration: '14 min de leitura',
+        author: 'Rafael Mendonça • Diretor Criativo',
+        featured: true,
+        palette: { bg: '#EFECE6', accent: '#1C1917', secondary: '#B45309', motif: 'geometry' },
+        summary: 'Análise comparativa entre duas referências internacionais de corte curto: a leveza despojada do French Bob e a densidade polida do Italian Bob.',
+        tags: ['french bob', 'italian bob', 'cortes internacionais', 'corte curto', 'bob'],
+        keyTakeaways: [
+          'O French Bob costuma situar-se entre a maçã do rosto e os lábios, frequentemente com franja e movimento natural.',
+          'O Italian Bob privilegia base mais cheia, discreta graduação interna e acabamento acetinado na altura do queixo ou maxilar.'
+        ],
+        sections: [
+          {
+            heading: 'Duas Leituras Contemporâneas do Bob',
+            paragraphs: [
+              'Embora compartilhem o apelo atemporal do corte curto, French Bob e Italian Bob diferem na distribuição de peso. Enquanto o primeiro abraça textura e leveza, o segundo valoriza encorpamento e contorno elegante.'
+            ]
+          }
+        ],
+        table: {
+          headers: ['Critério', 'French Bob', 'Italian Bob'],
+          rows: [
+            ['Comprimento habitual', 'Altura da maçã do rosto / lábios', 'Altura do queixo / linha da mandíbula'],
+            ['Textura & Peso', 'Mais leve, com movimento e franja', 'Mais encorpado, borda polida e fluida'],
+            ['Finalização típica', 'Natural, despojada ou levemente ondulada', 'Escovada com brilho e caimento elegante']
+          ]
+        },
+        checklist: [
+          'Medir a distância entre o ponto alto da orelha e o queixo antes de definir o comprimento.',
+          'Ajustar a graduação interna conforme a densidade natural dos fios.'
+        ]
+      },
+      {
+        id: 'les-10',
+        title: 'Cortes em Camadas Brasileiros: Fluidez e Movimento',
+        category: 'Cortes nacionais e internacionais',
+        format: 'Aula em Vídeo',
+        level: 'Intermediário',
+        duration: '26 min de aula',
+        author: 'Fernanda Rocha • Especialista em Cortes',
+        featured: false,
+        palette: { bg: '#F4EFE6', accent: '#065F46', secondary: '#1C1917', motif: 'waves' },
+        summary: 'Como construir camadas conectadas que preservam o comprimento de cabelos médios e longos com balanço natural e leveza.',
+        tags: ['camadas', 'cortes nacionais', 'cabelo longo', 'movimento', 'fluidez'],
+        videoDurationSec: 1560,
+        chapters: [
+          { time: '00:00', title: 'Divisões e Ângulos de Elevação' },
+          { time: '08:10', title: 'Conexão da Moldura Frontal sem Buracos' },
+          { time: '16:50', title: 'Remoção de Peso Pontual nas Pontas' },
+          { time: '22:00', title: 'Conferência a Seco e Ajustes Finos' }
+        ],
+        transcriptSummary: 'Demonstramos a construção de camadas progressivas que evitam o efeito degrau marcado, entregando caída harmoniosa tanto com secagem natural quanto escovada.',
+        checklist: [
+          'Manter a mecha guia bem definida para simetria entre os lados.',
+          'Conferir o caimento com o cabelo seco antes de finalizar.'
+        ]
+      },
+      {
+        id: 'les-11',
+        title: 'Butterfly Cut e Camadas Aéreas: Como Evitar Pontas Ralas',
+        category: 'Cortes nacionais e internacionais',
+        format: 'Artigo Técnico',
+        level: 'Avançado',
+        duration: '13 min de leitura',
+        author: 'Fernanda Rocha • Especialista em Cortes',
+        featured: false,
+        palette: { bg: '#F6EFE4', accent: '#B45309', secondary: '#292524', motif: 'geometry' },
+        summary: 'Critérios técnicos para executar camadas aéreas com volume superior sem comprometer a densidade das pontas inferiores.',
+        tags: ['butterfly cut', 'camadas aéreas', 'densidade', 'corte longo'],
+        keyTakeaways: [
+          'Camadas muito altas em fios finos podem afinar excessivamente as pontas se não houver controle de projeção.',
+          'A distribuição equilibrada das mechas mantém o contorno cheio e o topo com leveza.'
+        ],
+        sections: [
+          {
+            heading: 'Controle de Projeção e Densidade Final',
+            paragraphs: [
+              'O segredo de um bom corte em camadas longas está na proporção entre a seção superior e a base. Avaliar a espessura real do fio evita pontas excessivamente ralas após a escovação.'
+            ]
+          }
+        ],
+        checklist: [
+          'Avaliar a densidade real do fio antes de elevar camadas curtas no topo.',
+          'Alinhar a franja frontal com suavidade ao restante das camadas.'
+        ]
+      },
+      {
+        id: 'les-12',
+        title: 'Corte a Seco em Fios Ondulados, Cacheados e Crespos',
+        category: 'Cortes nacionais e internacionais',
+        format: 'Aula em Vídeo',
+        level: 'Intermediário',
+        duration: '31 min de aula',
+        author: 'Lucas Benevides • Especialista em Texturas',
+        featured: false,
+        palette: { bg: '#EFE7DC', accent: '#9A3412', secondary: '#1C1917', motif: 'waves' },
+        summary: 'Passo a passo do corte a seco respeitando a formação natural dos cachos, o encolhimento e a harmonia do formato externo.',
+        tags: ['corte a seco', 'cachos', 'crespos', 'ondulados', 'texturas'],
+        videoDurationSec: 1860,
+        chapters: [
+          { time: '00:00', title: 'Por Que Cortar a Seco em Fios com Curvatura' },
+          { time: '07:40', title: 'Leitura do Fator de Encolhimento' },
+          { time: '17:25', title: 'Esculpindo Volume e Contorno Cacho a Cacho' },
+          { time: '26:10', title: 'Lavagem, Finalização e Refinamento Final' }
+        ],
+        transcriptSummary: 'A aula mostra como trabalhar com o cabelo já finalizado ou em sua textura natural para enxergar exatamente onde o volume se acumula e criar um formato equilibrado.',
+        checklist: [
+          'Observar o cabelo em seu estado natural de curvatura.',
+          'Cortar com precisão e refinar após higienização e finalização.'
+        ]
+      },
+      {
+        id: 'les-13',
+        title: 'Balayage vs. Freehands vs. Airtouch: Diferenças Práticas',
+        category: 'Técnicas de coloração',
+        format: 'Artigo Técnico',
+        level: 'Intermediário',
+        duration: '17 min de leitura',
+        author: 'Henrique Tavares • Químico & Educador em Cor',
+        featured: true,
+        palette: { bg: '#F5EFE6', accent: '#B45309', secondary: '#1C1917', motif: 'color' },
+        summary: 'Compare técnicas de iluminação capilar quanto à suavidade de transição, clareamento alcançável, tempo de execução e manutenção.',
+        tags: ['balayage', 'freehands', 'airtouch', 'técnicas de coloração', 'mechas'],
+        keyTakeaways: [
+          'Freehands e balayage oferecem transição difusa e crescimento suave com maior controle visual.',
+          'AirTouch utiliza o fluxo de ar para separar fios curtos e frágeis, resultando em transições delicadas.',
+          'A escolha da técnica deve alinhar-se à base atual, resistência do fio e frequência de retorno.'
+        ],
+        sections: [
+          {
+            heading: 'Escolhendo a Técnica Certa Para Cada Objetivo',
+            paragraphs: [
+              'Não existe técnica superior em abstrato: existe a técnica mais adequada ao ponto de partida do cabelo e ao resultado desejado. Em fios com quebra ou muitos fios curtos novos, separar mecanicamente com o fluxo de ar reduz tração e melhora o acabamento.'
+            ]
+          }
+        ],
+        table: {
+          headers: ['Técnica', 'Característica Principal', 'Indicação Comum'],
+          rows: [
+            ['Freehands / Balayage', 'Aplicação artesanal com pincel e espátula', 'Morenas iluminadas e transições naturais'],
+            ['AirTouch', 'Separação por fluxo de ar antes da aplicação', 'Loiros suaves e fios com fragilidade/curtos'],
+            ['Mechas Costuradas / Touca', 'Distribuição regular e clareamento mais uniforme', 'Luminosidade distribuída ou loiros definidos']
+          ]
+        },
+        checklist: [
+          'Definir espessura das mechas conforme o contraste desejado.',
+          'Monitorar a evolução do clareamento continuamente.'
+        ]
+      },
+      {
+        id: 'les-14',
+        title: 'Raiz Esfumada (Root Smudge / Root Melt): Acabamento Natural',
+        category: 'Técnicas de coloração',
+        format: 'Guia Prático',
+        level: 'Intermediário',
+        duration: '12 min de leitura',
+        author: 'Camila Vasconcelos • Especialista em Cor & Imagem',
+        featured: false,
+        palette: { bg: '#EFEAE2', accent: '#44403C', secondary: '#B45309', motif: 'color' },
+        summary: 'Como esfumar a conexão entre a raiz e as mechas para evitar marcas horizontais e prolongar a sensação de cabelo recém-feito.',
+        tags: ['raiz esfumada', 'root melt', 'técnicas de coloração', 'tonalização'],
+        keyTakeaways: [
+          'O esfumado conecta a profundidade da raiz às áreas iluminadas sem criar faixa escura abrupta.',
+          'Aplicação rápida e precisa evita manchar áreas já clareadas que exigem apenas tonalização suave.'
+        ],
+        sections: [
+          {
+            heading: 'Transição Gradual Sem Marcas',
+            paragraphs: [
+              'Uma boa transição de raiz exige coerência de altura de tom e reflexo. Trabalhar com pequenas quantidades de produto e esfumar com suavidade garante um degradê elegante ao crescer.'
+            ]
+          }
+        ],
+        checklist: [
+          'Alinhar a tonalidade do esfumado à raiz natural ou base desejada.',
+          'Aplicar a tonalização do comprimento em sequência coordenada.'
+        ]
+      },
+      {
+        id: 'les-15',
+        title: 'Diagnóstico de Porosidade, Elasticidade e Cronograma Capilar',
+        category: 'Tratamentos capilares',
+        format: 'Artigo Técnico',
+        level: 'Fundamentos',
+        duration: '15 min de leitura',
+        author: 'Dra. Beatriz Sampaio • Tricologia & Química Cosmética',
+        featured: true,
+        palette: { bg: '#EAF3EE', accent: '#065F46', secondary: '#1C1917', motif: 'science' },
+        summary: 'Como avaliar a integridade da fibra capilar com rigor técnico e estruturar protocolos de hidratação, nutrição e reconstrução.',
+        tags: ['tratamentos capilares', 'cronograma capilar', 'porosidade', 'elasticidade', 'reconstrução'],
+        keyTakeaways: [
+          'Hidratação repõe água e umectantes; nutrição repõe lipídios; reconstrução repõe massa proteica/aminoácidos.',
+          'Excesso de proteína sem reposição hídrica ou lipídica pode deixar o fio rígido e quebradiço.',
+          'O diagnóstico tátil e visual guia a escolha real, superando rotinas genéricas.'
+        ],
+        sections: [
+          {
+            heading: 'Hidratação, Nutrição e Reconstrução na Prática',
+            paragraphs: [
+              'Fios ressecados e sem maleabilidade costumam se beneficiar de reposição lipídica e água; fios elásticos ou comprometidos após processos químicos exigem atenção à estrutura proteica seguida de condicionamento e nutrição.'
+            ]
+          }
+        ],
+        table: {
+          headers: ['Etapa do Tratamento', 'Função Principal na Fibra', 'Quando Priorizar'],
+          rows: [
+            ['Hidratação', 'Equilíbrio hídrico e maciez', 'Fios opacos, com leve aspereza ou desidratados'],
+            ['Nutrição (Lipídios)', 'Selagem lipídica, maleabilidade e brilho', 'Fios porosos, com frizz ou ressecamento'],
+            ['Reconstrução', 'Reforço estrutural e resistência', 'Fios fragilizados, elásticos ou pós-química']
+          ]
+        },
+        checklist: [
+          'Avaliar toque, elasticidade e brilho antes de indicar o protocolo.',
+          'Adaptar a frequência das etapas à resposta do cabelo ao longo das semanas.'
+        ]
+      },
+      {
+        id: 'les-16',
+        title: 'Curvaturas Capilares (1 a 4C), Tecnologias e Novidades do Mercado',
+        category: 'Tipos e curvaturas de cabelo',
+        format: 'Guia Prático',
+        level: 'Fundamentos',
+        duration: '16 min de leitura',
+        author: 'Lucas Benevides & Redação HairOS Library',
+        featured: false,
+        palette: { bg: '#F4EFE8', accent: '#B45309', secondary: '#065F46', motif: 'waves' },
+        summary: 'Panorama completo das classificações de curvatura, cuidados específicos de cada tipo e avanços em ferramentas térmicas de controle de temperatura e biotecnologia.',
+        tags: ['curvaturas', 'tipos de cabelo', 'tendências', 'tecnologias', 'ferramentas'],
+        keyTakeaways: [
+          'A classificação numérica e alfabética (1 a 4C) é um ponto de partida descritivo, nunca uma camisa de força.',
+          'Ferramentas com controle térmico estável e tecnologias de proteção da fibra reduzem danos por calor excessivo.',
+          'Tendências atuais valorizam saúde do couro cabeludo, texturas reais e fórmulas de menor agressão.'
+        ],
+        sections: [
+          {
+            heading: 'Do Fio Liso ao Crespo: Respeito à Estrutura',
+            paragraphs: [
+              'Quanto maior a curvatura e mais sinuoso o percurso do fio, mais o sebo natural encontra dificuldade de percorrer toda a extensão, exigindo estratégias de umectação, desembaraço cuidadoso e escolha adequada de tensoativos e condicionadores.'
+            ]
+          },
+          {
+            heading: 'Ferramentas, Biotecnologia e Tendências do Setor',
+            paragraphs: [
+              'O mercado de beleza avança em direção a sensores térmicos precisos, ativos biomiméticos, protocolos focados no microbioma do couro cabeludo e transparência na comunicação técnica.'
+            ]
+          }
+        ],
+        checklist: [
+          'Identificar a curvatura predominante e variações entre zonas da cabeça.',
+          'Adequar temperatura de ferramentas térmicas à espessura e saúde do fio.'
+        ]
+      }
+    ];
+
+    // -------------------- PERSISTENT STUDY STATE (LOCALSTORAGE) --------------------
+    const STORAGE_KEY = 'hairos_library_state_v1';
+
+    function loadLibraryState() {
+      const defaults = {
+        darkMode: false,
+        activeTab: 'home', // 'home' | 'library' | 'tracks' | 'saved'
+        currentLessonId: null,
+        currentTrackId: null,
+        searchQuery: '',
+        filters: {
+          category: 'Todos',
+          format: 'Todos',
+          level: 'Todos'
+        },
+        completedIds: ['les-01', 'les-05'],
+        savedIds: ['les-01', 'les-05', 'les-09', 'les-15'],
+        studyNotes: {
+          'les-01': 'Revisar medição dos terços faciais na consulta de sexta-feira.',
+          'les-05': 'Manter tabela de fundos de clareamento sempre à mão na bancada de cor.'
+        },
+        recentIds: ['les-01', 'les-05', 'les-09']
+      };
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          filters: { ...defaults.filters, ...(parsed.filters || {}) },
+          studyNotes: { ...defaults.studyNotes, ...(parsed.studyNotes || {}) }
+        };
+      } catch (err) {
+        console.error('Erro ao carregar estado do HairOS Library:', err);
+        return defaults;
+      }
+    }
+
+    let state = loadLibraryState();
+    let activeVideoChapterIdx = 0;
+
+    function saveLibraryState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Erro ao salvar estado do HairOS Library:', err);
+      }
+    }
+
+    // -------------------- THEME & NAVIGATION --------------------
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.darkMode) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyTheme();
+      saveLibraryState();
+      renderApp();
+    }
+
+    function navigateTo(tab) {
+      state.activeTab = tab;
+      state.currentLessonId = null;
+      state.currentTrackId = null;
+      toggleSearchDropdown(false);
+      saveLibraryState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openLesson(lessonId, trackId = null) {
+      if (!getLessonById(lessonId)) return;
+      state.currentLessonId = lessonId;
+      state.currentTrackId = trackId;
+      activeVideoChapterIdx = 0;
+
+      // Update recent history (keep top 6)
+      state.recentIds = [lessonId, ...state.recentIds.filter(id => id !== lessonId)].slice(0, 6);
+      toggleSearchDropdown(false);
+      saveLibraryState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeLessonReader() {
+      state.currentLessonId = null;
+      if (state.currentTrackId) {
+        state.activeTab = 'tracks';
+      }
+      saveLibraryState();
+      renderApp();
+    }
+
+    function filterByCategory(categoryName) {
+      state.filters.category = categoryName;
+      state.activeTab = 'library';
+      state.currentLessonId = null;
+      state.currentTrackId = null;
+      saveLibraryState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // -------------------- DATA HELPERS --------------------
+    function getLessonById(id) {
+      return LIBRARY_ITEMS.find(item => item.id === id);
+    }
+
+    function getTrackById(id) {
+      return LEARNING_TRACKS.find(t => t.id === id);
+    }
+
+    function isCompleted(id) {
+      return state.completedIds.includes(id);
+    }
+
+    function isSaved(id) {
+      return state.savedIds.includes(id);
+    }
+
+    function toggleCompleted(lessonId, event) {
+      if (event) event.stopPropagation();
+      const idx = state.completedIds.indexOf(lessonId);
+      if (idx === -1) {
+        state.completedIds.push(lessonId);
+        showToast('Conteúdo marcado como concluído.', 'check-circle-2');
+      } else {
+        state.completedIds.splice(idx, 1);
+        showToast('Marcação de conclusão removida.', 'circle');
+      }
+      saveLibraryState();
+      renderApp();
+    }
+
+    function toggleSaved(lessonId, event) {
+      if (event) event.stopPropagation();
+      const idx = state.savedIds.indexOf(lessonId);
+      if (idx === -1) {
+        state.savedIds.unshift(lessonId);
+        if (!state.studyNotes[lessonId]) {
+          state.studyNotes[lessonId] = '';
+        }
+        showToast('Salvo na sua biblioteca pessoal.', 'bookmark');
+      } else {
+        state.savedIds.splice(idx, 1);
+        showToast('Removido dos conteúdos salvos.', 'bookmark-minus');
+      }
+      saveLibraryState();
+      renderApp();
+    }
+
+    function updateStudyNote(lessonId, text) {
+      state.studyNotes[lessonId] = text;
+      saveLibraryState();
+    }
+
+    function getTrackProgress(track) {
+      if (!track || !track.lessons.length) return { completedCount: 0, total: 0, pct: 0 };
+      const completedCount = track.lessons.filter(id => isCompleted(id)).length;
+      const total = track.lessons.length;
+      const pct = Math.round((completedCount / total) * 100);
+      return { completedCount, total, pct };
+    }
+
+    function showToast(message, icon = 'book-open') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-xs font-medium view-enter';
+      el.innerHTML = `
+        <i data-lucide="${icon}" class="w-4 h-4 text-amber-400 dark:text-bronze-600 shrink-0"></i>
+        <span class="flex-1">${message}</span>
+      `;
+      container.appendChild(el);
+      lucide.createIcons({ root: el });
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    // -------------------- EDITORIAL SVG COVER ARTWORK GENERATOR --------------------
+    function renderEditorialCoverSVG(item, heightClass = 'h-44') {
+      const p = item.palette || { bg: '#F2EDE4', accent: '#B45309', secondary: '#1C1917', motif: 'geometry' };
+      const code = item.id.toUpperCase();
+
+      let motifSvg = '';
+      if (p.motif === 'color') {
+        motifSvg = `
+          <circle cx="290" cy="88" r="54" fill="none" stroke="${p.accent}" stroke-width="1.5" stroke-opacity="0.45"/>
+          <circle cx="316" cy="106" r="38" fill="${p.accent}" fill-opacity="0.14"/>
+          <circle cx="272" cy="112" r="24" fill="${p.secondary}" fill-opacity="0.10"/>
+          <line x1="230" y1="88" x2="355" y2="88" stroke="${p.secondary}" stroke-width="0.75" stroke-opacity="0.22" stroke-dasharray="4 4"/>
+        `;
+      } else if (p.motif === 'waves') {
+        motifSvg = `
+          <path d="M210 72 Q255 44, 300 72 T390 72" fill="none" stroke="${p.accent}" stroke-width="2" stroke-opacity="0.55"/>
+          <path d="M210 98 Q255 70, 300 98 T390 98" fill="none" stroke="${p.secondary}" stroke-width="1.25" stroke-opacity="0.3"/>
+          <path d="M210 124 Q255 96, 300 124 T390 124" fill="none" stroke="${p.accent}" stroke-width="1.25" stroke-opacity="0.35"/>
+        `;
+      } else if (p.motif === 'science') {
+        motifSvg = `
+          <circle cx="305" cy="96" r="46" fill="none" stroke="${p.accent}" stroke-width="1.5" stroke-opacity="0.45"/>
+          <ellipse cx="305" cy="96" rx="46" ry="18" fill="none" stroke="${p.secondary}" stroke-width="1" stroke-opacity="0.3"/>
+          <circle cx="305" cy="96" r="6" fill="${p.accent}"/>
+        `;
+      } else {
+        motifSvg = `
+          <rect x="255" y="48" width="96" height="96" rx="48" fill="none" stroke="${p.accent}" stroke-width="1.5" stroke-opacity="0.45"/>
+          <line x1="303" y1="36" x2="303" y2="156" stroke="${p.secondary}" stroke-width="1" stroke-opacity="0.25"/>
+          <line x1="242" y1="96" x2="364" y2="96" stroke="${p.secondary}" stroke-width="1" stroke-opacity="0.25"/>
+        `;
+      }
+
+      return `
+        <div class="relative ${heightClass} w-full rounded-xl overflow-hidden border border-rule select-none">
+          <svg viewBox="0 0 420 185" class="w-full h-full object-cover" xmlns="http://www.w3.org/2000/svg">
+            <rect width="420" height="185" fill="${p.bg}"/>
+            ${motifSvg}
+            <text x="20" y="32" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" letter-spacing="2" fill="${p.accent}">${code} • ${item.level.toUpperCase()}</text>
+            <text x="20" y="158" font-family="JetBrains Mono, monospace" font-size="10" fill="${p.secondary}" fill-opacity="0.65">${item.category.toUpperCase()}</text>
+          </svg>
+        </div>
+      `;
+    }
+
+    // -------------------- SEARCH & INSTANT DROPDOWN --------------------
+    function handleGlobalSearch(query) {
+      state.searchQuery = query;
+      saveLibraryState();
+      updateSearchClearButton();
+      renderSearchDropdown();
+
+      if (state.activeTab === 'library' && !state.currentLessonId) {
+        renderViewport();
+      }
+    }
+
+    function clearGlobalSearch() {
+      const input = document.getElementById('global-search-input');
+      if (input) input.value = '';
+      state.searchQuery = '';
+      saveLibraryState();
+      updateSearchClearButton();
+      toggleSearchDropdown(false);
+      if (state.activeTab === 'library' && !state.currentLessonId) {
+        renderViewport();
+      }
+    }
+
+    function updateSearchClearButton() {
+      const btn = document.getElementById('btn-clear-global-search');
+      if (!btn) return;
+      if (state.searchQuery && state.searchQuery.trim().length > 0) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function toggleSearchDropdown(show) {
+      const dd = document.getElementById('search-instant-dropdown');
+      if (!dd) return;
+      if (show && state.searchQuery && state.searchQuery.trim().length > 0) {
+        renderSearchDropdown();
+        dd.classList.remove('hidden');
+      } else {
+        dd.classList.add('hidden');
+      }
+    }
+
+    function renderSearchDropdown() {
+      const dd = document.getElementById('search-instant-dropdown');
+      if (!dd) return;
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      if (!q) {
+        dd.classList.add('hidden');
+        return;
+      }
+
+      const matchedLessons = LIBRARY_ITEMS.filter(item => {
+        const hay = [
+          item.title,
+          item.category,
+          item.format,
+          item.summary,
+          ...(item.tags || [])
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      }).slice(0, 5);
+
+      const matchedTracks = LEARNING_TRACKS.filter(t =>
+        t.title.toLowerCase().includes(q) || t.summary.toLowerCase().includes(q)
+      ).slice(0, 2);
+
+      if (!matchedLessons.length && !matchedTracks.length) {
+        dd.innerHTML = `<p class="p-3 text-xs text-[var(--ink-secondary)] text-center">Nenhum conteúdo encontrado para "<strong>${state.searchQuery}</strong>".</p>`;
+        dd.classList.remove('hidden');
+        return;
+      }
+
+      dd.innerHTML = `
+        <div class="space-y-2">
+          ${matchedLessons.length ? `
+            <div>
+              <p class="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--ink-secondary)]">Artigos & Aulas</p>
+              ${matchedLessons.map(item => `
+                <button onclick="openLesson('${item.id}')" class="w-full text-left p-2.5 rounded-lg hover:surface-muted flex items-start justify-between gap-3 transition">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold truncate">${item.title}</p>
+                    <p class="text-[11px] text-[var(--ink-secondary)] truncate">${item.category} • ${item.format}</p>
+                  </div>
+                  <span class="font-mono text-[10px] text-bronze-600 dark:text-amber-400 shrink-0">${item.duration.split(' ')[0]}m</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          ${matchedTracks.length ? `
+            <div class="pt-1 border-t border-rule">
+              <p class="px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider text-[var(--ink-secondary)]">Trilhas de Conhecimento</p>
+              ${matchedTracks.map(t => `
+                <button onclick="state.activeTab='tracks'; state.currentLessonId=null; toggleSearchDropdown(false); renderApp();" class="w-full text-left p-2.5 rounded-lg hover:surface-muted flex items-center justify-between gap-2 transition">
+                  <span class="text-xs font-semibold truncate">${t.title}</span>
+                  <span class="font-mono text-[10px] text-forest-800 dark:text-emerald-400 shrink-0">Trilha</span>
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <button onclick="toggleSearchDropdown(false); navigateTo('library');" class="w-full py-2 text-center text-xs font-semibold text-bronze-600 dark:text-amber-400 hover:underline border-t border-rule">
+            Ver todos os resultados na Biblioteca →
+          </button>
+        </div>
+      `;
+      dd.classList.remove('hidden');
+    }
+
+    // -------------------- NAVIGATION RENDER --------------------
+    function renderNavigation() {
+      const navTabs = [
+        { id: 'home', label: 'Início', icon: 'home' },
+        { id: 'library', label: 'Biblioteca', icon: 'book-open' },
+        { id: 'tracks', label: 'Trilhas', icon: 'route' },
+        { id: 'saved', label: 'Salvos', badge: state.savedIds.length, icon: 'bookmark' }
+      ];
+
+      const desktopEl = document.getElementById('desktop-nav');
+      if (desktopEl) {
+        desktopEl.innerHTML = navTabs.map(tab => {
+          const active = !state.currentLessonId && state.activeTab === tab.id;
+          return `
+            <button onclick="navigateTo('${tab.id}')"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
+                active
+                  ? 'bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900'
+                  : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:surface-muted'
+              }">
+              <span>${tab.label}</span>
+              ${typeof tab.badge === 'number' ? `
+                <span class="font-mono text-[10px] px-1.5 py-0.2 rounded-full ${
+                  active ? 'bg-bronze-600 text-white' : 'surface-muted text-[var(--ink-primary)]'
+                }">${tab.badge}</span>
+              ` : ''}
+            </button>
+          `;
+        }).join('');
+      }
+
+      const mobileEl = document.getElementById('mobile-bottom-nav');
+      if (mobileEl) {
+        mobileEl.innerHTML = navTabs.map(tab => {
+          const active = !state.currentLessonId && state.activeTab === tab.id;
+          return `
+            <button onclick="navigateTo('${tab.id}')"
+              class="flex flex-col items-center justify-center py-1.5 px-3 rounded-lg transition ${
+                active ? 'text-bronze-600 dark:text-amber-400 font-semibold' : 'text-[var(--ink-secondary)]'
+              }">
+              <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+              <span class="text-[10px] mt-1">${tab.label}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // -------------------- LESSON CARD COMPONENT --------------------
+    function renderLessonCard(item, trackId = null) {
+      const done = isCompleted(item.id);
+      const saved = isSaved(item.id);
+
+      const formatBadgeClass =
+        item.format === 'Aula em Vídeo'
+          ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300/50'
+          : item.format === 'Guia Prático'
+          ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300/50'
+          : 'surface-muted text-[var(--ink-primary)] border-rule';
+
+      return `
+        <article onclick="openLesson('${item.id}', ${trackId ? `'${trackId}'` : 'null'})"
+          class="editorial-card rounded-2xl p-4 cursor-pointer flex flex-col justify-between group">
+          <div>
+            ${renderEditorialCoverSVG(item, 'h-40')}
+
+            <div class="mt-3.5 flex items-center justify-between gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold border ${formatBadgeClass}">
+                <i data-lucide="${item.format === 'Aula em Vídeo' ? 'play-circle' : item.format === 'Guia Prático' ? 'list-checks' : 'file-text'}" class="w-3 h-3"></i>
+                <span>${item.format}</span>
+              </span>
+
+              <span class="font-mono text-[11px] text-[var(--ink-secondary)]">${item.duration}</span>
+            </div>
+
+            <h3 class="font-serif text-xl font-bold leading-snug mt-2.5 group-hover:text-bronze-600 dark:group-hover:text-amber-400 transition-colors">
+              ${item.title}
+            </h3>
+
+            <p class="text-xs text-[var(--ink-secondary)] mt-1.5 line-clamp-2 leading-relaxed">
+              ${item.summary}
+            </p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-rule flex items-center justify-between gap-2">
+            <span class="text-[11px] text-[var(--ink-secondary)] truncate">${item.author.split('•')[0].trim()}</span>
+
+            <div class="flex items-center gap-1 shrink-0">
+              ${done ? `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-forest-100 dark:bg-emerald-950/70 text-forest-800 dark:text-emerald-300 font-mono text-[10px] font-semibold">
+                  <i data-lucide="check" class="w-3 h-3"></i> Concluída
+                </span>
+              ` : ''}
+
+              <button onclick="toggleSaved('${item.id}', event)" title="${saved ? 'Remover dos salvos' : 'Salvar conteúdo'}"
+                class="p-1.5 rounded-lg hover:surface-muted transition ${saved ? 'text-bronze-600 dark:text-amber-400' : 'text-[var(--ink-secondary)]'}">
+                <i data-lucide="bookmark" class="w-4 h-4 ${saved ? 'fill-current' : ''}"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // -------------------- VIEW 1: PÁGINA INICIAL (HOME) --------------------
+    function renderHomeView() {
+      const recentLessons = state.recentIds.map(id => getLessonById(id)).filter(Boolean);
+      const resumeLesson = recentLessons[0] || LIBRARY_ITEMS[0];
+      const featuredItems = LIBRARY_ITEMS.filter(item => item.featured);
+      const totalCompleted = state.completedIds.length;
+
+      return `
+        <div class="view-enter space-y-12">
+          <!-- Editorial Hero Banner -->
+          <section class="editorial-card rounded-2xl p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-7 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full surface-muted border border-rule font-mono text-[11px] text-bronze-700 dark:text-amber-400">
+                <span class="w-1.5 h-1.5 rounded-full bg-forest-800 dark:bg-emerald-400"></span>
+                <span>BASE EDITORIAL • ${LIBRARY_ITEMS.length} MATERIAIS & ${LEARNING_TRACKS.length} TRILHAS</span>
+              </div>
+
+              <h1 class="font-serif text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12]">
+                Conhecimento técnico e atualização contínua para o universo capilar.
+              </h1>
+
+              <p class="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed max-w-2xl">
+                Explore artigos aprofundados, aulas em vídeo estruturadas e trilhas formativas sobre visagismo, colorimetria, cortes, química cosmética e tendências do setor.
+              </p>
+
+              <div class="pt-2 flex flex-wrap items-center gap-3">
+                <button onclick="openLesson('${resumeLesson.id}')"
+                  class="px-5 py-3 rounded-lg bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 text-xs sm:text-sm font-semibold hover:bg-bronze-600 hover:text-white dark:hover:bg-amber-400 dark:hover:text-espresso-950 transition flex items-center gap-2">
+                  <i data-lucide="play" class="w-4 h-4"></i>
+                  <span>Retomar: ${resumeLesson.title.split(':')[0]}</span>
+                </button>
+
+                <button onclick="navigateTo('tracks')"
+                  class="px-5 py-3 rounded-lg surface-muted border border-rule hover:border-bronze-600/50 text-xs sm:text-sm font-semibold transition flex items-center gap-2">
+                  <i data-lucide="route" class="w-4 h-4 text-bronze-600 dark:text-amber-400"></i>
+                  <span>Explorar Trilhas</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Editorial Summary Box -->
+            <div class="lg:col-span-5 surface-muted rounded-xl p-5 sm:p-6 border border-rule space-y-4">
+              <div class="flex items-center justify-between border-b border-rule pb-3">
+                <span class="font-mono text-[11px] uppercase tracking-wider text-[var(--ink-secondary)]">Seu Progresso de Estudo</span>
+                <span class="font-mono text-xs font-semibold text-forest-800 dark:text-emerald-400">${totalCompleted}/${LIBRARY_ITEMS.length} concluídos</span>
+              </div>
+
+              <div class="space-y-3">
+                ${LEARNING_TRACKS.slice(0, 3).map(tr => {
+                  const prog = getTrackProgress(tr);
+                  return `
+                    <div>
+                      <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="font-semibold truncate pr-2">${tr.title}</span>
+                        <span class="font-mono text-[11px] text-[var(--ink-secondary)] shrink-0">${prog.pct}%</span>
+                      </div>
+                      <div class="w-full h-1.5 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                        <div class="h-full bg-forest-800 dark:bg-emerald-400 transition-all duration-500" style="width: ${prog.pct}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <button onclick="navigateTo('library')" class="w-full pt-1 text-left text-xs font-semibold text-bronze-700 dark:text-amber-400 hover:underline flex items-center justify-between">
+                <span>Abrir biblioteca completa por categoria</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </section>
+
+          <!-- Quick Category Pills Across All 8 Required Domains -->
+          <section>
+            <div class="flex items-center justify-between mb-3.5">
+              <h2 class="font-serif text-xl sm:text-2xl font-bold">Áreas de Conhecimento</h2>
+              <button onclick="navigateTo('library')" class="text-xs font-semibold text-bronze-700 dark:text-amber-400 hover:underline">Ver todas →</button>
+            </div>
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${CATEGORIES.map(cat => `
+                <button onclick="filterByCategory('${cat}')"
+                  class="px-3.5 py-2 rounded-lg editorial-card hover:border-bronze-600/50 text-xs font-semibold whitespace-nowrap transition">
+                  ${cat}
+                </button>
+              `).join('')}
+            </div>
+          </section>
+
+          <!-- Continuar Estudando Strip -->
+          <section>
+            <div class="flex items-end justify-between mb-4">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze-700 dark:text-amber-400">Histórico Recente</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-0.5">Continuar Estudando</h2>
+              </div>
+              <button onclick="navigateTo('saved')" class="text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]">
+                Ver salvos (${state.savedIds.length})
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+              ${recentLessons.slice(0, 3).map(item => renderLessonCard(item)).join('')}
+            </div>
+          </section>
+
+          <!-- Destaques Editoriais (Featured Articles & Video Lessons) -->
+          <section>
+            <div class="flex items-end justify-between mb-4">
+              <div>
+                <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze-700 dark:text-amber-400">Curadoria Técnica</p>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold mt-0.5">Destaques Editoriais</h2>
+              </div>
+              <button onclick="navigateTo('library')" class="text-xs font-semibold text-bronze-700 dark:text-amber-400 hover:underline">
+                Explorar catálogo →
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              ${featuredItems.map(item => renderLessonCard(item)).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------- VIEW 2: BIBLIOTECA ORGANIZADA POR CATEGORIAS --------------------
+    function setLibraryFilter(key, value) {
+      state.filters[key] = value;
+      saveLibraryState();
+      renderViewport();
+    }
+
+    function resetLibraryFilters() {
+      state.filters = { category: 'Todos', format: 'Todos', level: 'Todos' };
+      state.searchQuery = '';
+      const inp = document.getElementById('global-search-input');
+      if (inp) inp.value = '';
+      updateSearchClearButton();
+      saveLibraryState();
+      renderViewport();
+    }
+
+    function renderLibraryView() {
+      const f = state.filters;
+      const q = (state.searchQuery || '').trim().toLowerCase();
+
+      const filtered = LIBRARY_ITEMS.filter(item => {
+        if (f.category !== 'Todos' && item.category !== f.category) return false;
+        if (f.format !== 'Todos' && item.format !== f.format) return false;
+        if (f.level !== 'Todos' && item.level !== f.level) return false;
+
+        if (!q) return true;
+        const blob = [
+          item.title,
+          item.category,
+          item.format,
+          item.level,
+          item.summary,
+          item.author,
+          ...(item.tags || []),
+          ...(item.sections || []).flatMap(s => s.paragraphs || [])
+        ].join(' ').toLowerCase();
+        return blob.includes(q);
+      });
+
+      const formats = ['Todos', 'Artigo Técnico', 'Aula em Vídeo', 'Guia Prático'];
+      const levels = ['Todos', 'Fundamentos', 'Intermediário', 'Avançado'];
+
+      return `
+        <div class="view-enter space-y-6">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze-700 dark:text-amber-400">Acervo Técnico & Multimídia</p>
+              <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight mt-1">Biblioteca de Conhecimento</h1>
+            </div>
+            <p class="font-mono text-xs text-[var(--ink-secondary)]">
+              ${filtered.length} ${filtered.length === 1 ? 'material disponível' : 'materiais disponíveis'}
+            </p>
+          </div>
+
+          <!-- 8 Category Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="setLibraryFilter('category', 'Todos')"
+              class="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition ${
+                f.category === 'Todos'
+                  ? 'bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 border-transparent'
+                  : 'editorial-card hover:border-bronze-600/40'
+              }">
+              Todas as Categorias
+            </button>
+            ${CATEGORIES.map(cat => `
+              <button onclick="setLibraryFilter('category', '${cat}')"
+                class="px-3.5 py-2 rounded-lg text-xs font-semibold whitespace-nowrap border transition ${
+                  f.category === cat
+                    ? 'bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 border-transparent'
+                    : 'editorial-card hover:border-bronze-600/40'
+                }">
+                ${cat}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Format & Level Filter Bar -->
+          <div class="editorial-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              ${formats.map(fmt => `
+                <button onclick="setLibraryFilter('format', '${fmt}')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${
+                    f.format === fmt
+                      ? 'bg-bronze-600 text-white'
+                      : 'surface-muted text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }">
+                  ${fmt === 'Todos' ? 'Todos os Formatos' : fmt}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <label class="font-mono text-[11px] text-[var(--ink-secondary)]">Nível:</label>
+              <select onchange="setLibraryFilter('level', this.value)"
+                class="px-3 py-1.5 rounded-lg surface-muted border border-rule text-xs font-semibold focus:outline-none focus:border-bronze-600">
+                ${levels.map(lv => `<option value="${lv}" ${f.level === lv ? 'selected' : ''}>${lv === 'Todos' ? 'Todos os níveis' : lv}</option>`).join('')}
+              </select>
+
+              ${(f.category !== 'Todos' || f.format !== 'Todos' || f.level !== 'Todos' || q) ? `
+                <button onclick="resetLibraryFilters()" class="text-xs font-semibold text-bronze-700 dark:text-amber-400 hover:underline ml-1">
+                  Limpar
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Library Grid -->
+          ${filtered.length ? `
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${filtered.map(item => renderLessonCard(item)).join('')}
+            </div>
+          ` : `
+            <div class="editorial-card rounded-2xl p-12 text-center max-w-lg mx-auto my-6">
+              <i data-lucide="search-x" class="w-8 h-8 text-[var(--ink-secondary)] mx-auto mb-3"></i>
+              <h2 class="font-serif text-2xl font-bold">Nenhum material encontrado</h2>
+              <p class="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2">
+                Tente limpar os filtros de categoria ou formato para visualizar todo o acervo.
+              </p>
+              <button onclick="resetLibraryFilters()" class="mt-5 px-5 py-2.5 rounded-lg bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 text-xs font-semibold">
+                Mostrar todos os conteúdos
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------- VIEW 3: TRILHAS DE CONHECIMENTO --------------------
+    function renderTracksView() {
+      return `
+        <div class="view-enter space-y-8">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze-700 dark:text-amber-400">Percursos Estruturados</p>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight mt-1">Trilhas de Conhecimento</h1>
+            <p class="text-sm text-[var(--ink-secondary)] mt-1.5 max-w-2xl">
+              Sequências curriculares organizadas por assunto para evoluir passo a passo dos fundamentos à aplicação técnica avançada.
+            </p>
+          </div>
+
+          <div class="space-y-6">
+            ${LEARNING_TRACKS.map((track, idx) => {
+              const prog = getTrackProgress(track);
+              const nextLessonId = track.lessons.find(id => !isCompleted(id)) || track.lessons[0];
+
+              return `
+                <article class="editorial-card rounded-2xl p-6 sm:p-8">
+                  <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-rule">
+                    <div class="space-y-2 max-w-2xl">
+                      <div class="flex items-center gap-2.5 flex-wrap font-mono text-[11px]">
+                        <span class="px-2 py-0.5 rounded surface-muted font-semibold">TRILHA 0${idx + 1}</span>
+                        <span class="text-bronze-700 dark:text-amber-400 font-semibold">${track.level.toUpperCase()}</span>
+                        <span class="text-[var(--ink-secondary)]">• ${track.durationLabel}</span>
+                      </div>
+                      <h2 class="font-serif text-2xl sm:text-3xl font-bold">${track.title}</h2>
+                      <p class="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">${track.summary}</p>
+                    </div>
+
+                    <!-- Progress & Launch Button -->
+                    <div class="lg:w-72 shrink-0 surface-muted rounded-xl p-4 border border-rule space-y-3">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold">Progresso da trilha</span>
+                        <span class="font-mono font-bold text-forest-800 dark:text-emerald-400">${prog.pct}% (${prog.completedCount}/${prog.total})</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+                        <div class="h-full bg-forest-800 dark:bg-emerald-400 transition-all duration-500" style="width: ${prog.pct}%"></div>
+                      </div>
+                      <button onclick="openLesson('${nextLessonId}', '${track.id}')"
+                        class="w-full py-2.5 px-4 rounded-lg bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 text-xs font-semibold hover:bg-bronze-600 hover:text-white transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span>${prog.completedCount === prog.total ? 'Revisar Trilha' : prog.completedCount > 0 ? 'Continuar Trilha' : 'Iniciar Trilha'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Ordered Modules List -->
+                  <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-3">
+                    ${track.lessons.map((lesId, stepIdx) => {
+                      const les = getLessonById(lesId);
+                      if (!les) return '';
+                      const done = isCompleted(les.id);
+                      return `
+                        <button onclick="openLesson('${les.id}', '${track.id}')"
+                          class="text-left p-3.5 rounded-xl surface-muted hover:border-bronze-600/50 border border-rule flex items-start justify-between gap-3 transition group">
+                          <div class="flex items-start gap-3 min-w-0">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center font-mono text-xs font-bold shrink-0 mt-0.5 ${
+                              done
+                                ? 'bg-forest-800 text-white'
+                                : 'editorial-card text-[var(--ink-secondary)]'
+                            }">
+                              ${done ? '✓' : stepIdx + 1}
+                            </span>
+                            <div class="min-w-0">
+                              <p class="text-xs sm:text-sm font-semibold group-hover:text-bronze-700 dark:group-hover:text-amber-400 transition truncate">
+                                ${les.title}
+                              </p>
+                              <p class="font-mono text-[10px] text-[var(--ink-secondary)] mt-0.5">
+                                ${les.format} • ${les.duration}
+                              </p>
+                            </div>
+                          </div>
+                          <i data-lucide="chevron-right" class="w-4 h-4 text-[var(--ink-secondary)] shrink-0 mt-1"></i>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------- VIEW 4: PÁGINA INDIVIDUAL DE APRENDIZAGEM --------------------
+    function jumpToVideoChapter(idx) {
+      activeVideoChapterIdx = idx;
+      renderViewport();
+    }
+
+    function printStudySummary() {
+      window.print();
+    }
+
+    function renderLessonReaderView(lessonId, trackId = null) {
+      const item = getLessonById(lessonId);
+      if (!item) {
+        state.currentLessonId = null;
+        return renderHomeView();
+      }
+
+      const done = isCompleted(item.id);
+      const saved = isSaved(item.id);
+      const track = trackId ? getTrackById(trackId) : LEARNING_TRACKS.find(t => t.lessons.includes(item.id));
+
+      // Prev / Next lesson stepping (within track if applicable, else full catalog)
+      const pool = track ? track.lessons : LIBRARY_ITEMS.map(l => l.id);
+      const curIdx = pool.indexOf(item.id);
+      const prevLesson = curIdx > 0 ? getLessonById(pool[curIdx - 1]) : null;
+      const nextLesson = curIdx < pool.length - 1 ? getLessonById(pool[curIdx + 1]) : null;
+
+      // Related lessons in same category
+      const related = LIBRARY_ITEMS.filter(l => l.id !== item.id && l.category === item.category).slice(0, 3);
+
+      // Video Lesson Interactive Module
+      const isVideo = item.format === 'Aula em Vídeo';
+      const chapters = item.chapters || [
+        { time: '00:00', title: 'Introdução e Conceitos Centrais' },
+        { time: '08:00', title: 'Demonstração Técnica na Prática' },
+        { time: '16:00', title: 'Cuidados, Ajustes e Síntese Final' }
+      ];
+      const activeChapter = chapters[activeVideoChapterIdx] || chapters[0];
+
+      return `
+        <div class="view-enter max-w-4xl mx-auto space-y-8">
+          <!-- Top Breadcrumb & Back Navigation -->
+          <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+            <button onclick="closeLessonReader()"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg editorial-card hover:border-bronze-600/40 text-xs font-semibold transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>${track ? `Voltar para ${track.title}` : 'Voltar'}</span>
+            </button>
+
+            <div class="flex items-center gap-2 font-mono text-[11px] text-[var(--ink-secondary)]">
+              <span>${item.category}</span>
+              <span>/</span>
+              <span class="text-bronze-700 dark:text-amber-400 font-semibold">${item.level}</span>
+            </div>
+          </div>
+
+          <!-- Article / Lesson Header -->
+          <header class="editorial-card rounded-2xl p-6 sm:p-9 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap font-mono text-xs">
+              <span class="px-2.5 py-1 rounded-md surface-muted font-semibold text-bronze-700 dark:text-amber-400">
+                ${item.format}
+              </span>
+              <span class="text-[var(--ink-secondary)]">${item.duration}</span>
+            </div>
+
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold leading-tight">
+              ${item.title}
+            </h1>
+
+            <p class="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
+              ${item.summary}
+            </p>
+
+            <div class="pt-3 border-t border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+              <p class="text-xs font-medium text-[var(--ink-secondary)]">${item.author}</p>
+
+              <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="toggleSaved('${item.id}')"
+                  class="px-3.5 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition ${
+                    saved
+                      ? 'bg-bronze-100 dark:bg-amber-950/60 text-bronze-700 dark:text-amber-300 border-bronze-600/30'
+                      : 'surface-muted border-rule hover:border-bronze-600/40'
+                  }">
+                  <i data-lucide="bookmark" class="w-3.5 h-3.5 ${saved ? 'fill-current' : ''}"></i>
+                  <span>${saved ? 'Salvo' : 'Salvar'}</span>
+                </button>
+
+                <button onclick="toggleCompleted('${item.id}')"
+                  class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
+                    done
+                      ? 'bg-forest-800 text-white'
+                      : 'bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 hover:bg-bronze-600 hover:text-white'
+                  }">
+                  <i data-lucide="${done ? 'check-circle-2' : 'check'}" class="w-3.5 h-3.5"></i>
+                  <span>${done ? 'Concluída' : 'Marcar como Concluída'}</span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <!-- Multimedia Video Player Module (when format is 'Aula em Vídeo') -->
+          ${isVideo ? `
+            <section class="editorial-card rounded-2xl overflow-hidden no-print">
+              <div class="bg-espresso-900 text-ivory-50 p-6 sm:p-8">
+                <div class="flex items-center justify-between gap-2 font-mono text-[11px] text-amber-300 mb-4">
+                  <span>AULA EM VÍDEO • CAPÍTULO ${activeVideoChapterIdx + 1} DE ${chapters.length}</span>
+                  <span>MARCAÇÃO: ${activeChapter.time}</span>
+                </div>
+
+                <div class="py-8 border-y border-white/15 flex flex-col items-center text-center space-y-3">
+                  <div class="w-14 h-14 rounded-full bg-amber-500 text-espresso-950 flex items-center justify-center shadow-lg">
+                    <i data-lucide="play" class="w-6 h-6 fill-current ml-0.5"></i>
+                  </div>
+                  <h2 class="font-serif text-2xl sm:text-3xl font-bold max-w-xl">${activeChapter.title}</h2>
+                  <p class="text-xs text-ivory-200/75 max-w-md">
+                    Selecione os capítulos abaixo para navegar pelos tópicos técnicos desta aula demonstrativa.
+                  </p>
+                </div>
+
+                <!-- Interactive Chapter Markers -->
+                <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${chapters.map((ch, idx) => {
+                    const current = idx === activeVideoChapterIdx;
+                    return `
+                      <button onclick="jumpToVideoChapter(${idx})"
+                        class="text-left p-3 rounded-xl border text-xs flex items-center gap-3 transition ${
+                          current
+                            ? 'bg-white/15 border-amber-400 text-white font-semibold'
+                            : 'bg-white/5 border-white/10 text-ivory-200/80 hover:bg-white/10'
+                        }">
+                        <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-black/40 text-amber-300 shrink-0">${ch.time}</span>
+                        <span class="truncate">${ch.title}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--ink-secondary)]">Resumo da Aula</p>
+                  <p class="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">${item.transcriptSummary || item.summary}</p>
+                </div>
+                <button onclick="printStudySummary()" class="px-3.5 py-2 rounded-lg surface-muted border border-rule text-xs font-semibold shrink-0 flex items-center gap-1.5 self-start sm:self-center">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Resumo / Imprimir</span>
+                </button>
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- Key Takeaways Callout Box -->
+          ${item.keyTakeaways && item.keyTakeaways.length ? `
+            <section class="editorial-card rounded-2xl p-6 border-l-4 border-l-bronze-600 dark:border-l-amber-400 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="font-serif text-xl font-bold flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-bronze-600 dark:text-amber-400"></i>
+                  <span>Pontos Essenciais</span>
+                </h2>
+                <button onclick="printStudySummary()" class="no-print text-xs font-semibold text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] flex items-center gap-1">
+                  <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                  <span>Imprimir</span>
+                </button>
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-[var(--ink-secondary)]">
+                ${item.keyTakeaways.map(pt => `
+                  <li class="flex items-start gap-2.5 leading-relaxed">
+                    <span class="font-mono text-bronze-600 dark:text-amber-400 font-bold mt-0.5">—</span>
+                    <span>${pt}</span>
+                  </li>
+                `).join('')}
+              </ul>
+            </section>
+          ` : ''}
+
+          <!-- Long-Form Editorial Sections -->
+          ${item.sections && item.sections.length ? `
+            <article class="editorial-card rounded-2xl p-6 sm:p-9 space-y-7">
+              ${item.sections.map(sec => `
+                <div class="space-y-3">
+                  <h2 class="font-serif text-2xl font-bold">${sec.heading}</h2>
+                  ${sec.paragraphs.map(par => `
+                    <p class="text-sm sm:text-base text-[var(--ink-secondary)] leading-[1.75]">${par}</p>
+                  `).join('')}
+                </div>
+              `).join('')}
+
+              <!-- Technical Reference Table if present -->
+              ${item.table ? `
+                <div class="pt-2 overflow-x-auto">
+                  <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                      <tr class="surface-muted border-b border-rule font-mono text-[11px] uppercase">
+                        ${item.table.headers.map(h => `<th class="py-3 px-4">${h}</th>`).join('')}
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y border-rule">
+                      ${item.table.rows.map(row => `
+                        <tr>
+                          ${row.map((cell, cIdx) => `<td class="py-3 px-4 ${cIdx === 0 ? 'font-semibold' : 'text-[var(--ink-secondary)]'}">${cell}</td>`).join('')}
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              ` : ''}
+            </article>
+          ` : ''}
+
+          <!-- Practical Checklist -->
+          ${item.checklist && item.checklist.length ? `
+            <section class="editorial-card rounded-2xl p-6 space-y-3">
+              <h2 class="font-serif text-xl font-bold">Checklist de Aplicação Prática</h2>
+              <div class="space-y-2">
+                ${item.checklist.map(chk => `
+                  <div class="p-3 rounded-xl surface-muted flex items-start gap-3 text-xs sm:text-sm">
+                    <i data-lucide="check-square" class="w-4 h-4 text-forest-800 dark:text-emerald-400 shrink-0 mt-0.5"></i>
+                    <span>${chk}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+
+          <!-- Prev / Next Lesson Stepping -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 no-print">
+            ${prevLesson ? `
+              <button onclick="openLesson('${prevLesson.id}', ${track ? `'${track.id}'` : 'null'})"
+                class="flex-1 p-4 rounded-xl editorial-card text-left hover:border-bronze-600/40 transition">
+                <span class="font-mono text-[10px] uppercase text-[var(--ink-secondary)]">← Anterior</span>
+                <p class="font-serif text-base font-bold mt-0.5 truncate">${prevLesson.title}</p>
+              </button>
+            ` : `<div class="flex-1 hidden sm:block"></div>`}
+
+            ${nextLesson ? `
+              <button onclick="openLesson('${nextLesson.id}', ${track ? `'${track.id}'` : 'null'})"
+                class="flex-1 p-4 rounded-xl editorial-card text-right hover:border-bronze-600/40 transition">
+                <span class="font-mono text-[10px] uppercase text-bronze-700 dark:text-amber-400">Próximo →</span>
+                <p class="font-serif text-base font-bold mt-0.5 truncate">${nextLesson.title}</p>
+              </button>
+            ` : `<div class="flex-1 hidden sm:block"></div>`}
+          </div>
+
+          <!-- Related Materials -->
+          ${related.length ? `
+            <section class="pt-6 border-t border-rule no-print">
+              <h2 class="font-serif text-2xl font-bold mb-4">Mais em ${item.category}</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                ${related.map(rel => renderLessonCard(rel)).join('')}
+              </div>
+            </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // -------------------- VIEW 5: FAVORITOS & CONTEÚDOS SALVOS --------------------
+    function renderSavedView() {
+      const savedItems = state.savedIds.map(id => getLessonById(id)).filter(Boolean);
+
+      return `
+        <div class="view-enter space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-bronze-700 dark:text-amber-400">Caderno de Estudos</p>
+              <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight mt-1">Favoritos & Conteúdos Salvos</h1>
+            </div>
+            <div class="font-mono text-xs text-[var(--ink-secondary)]">
+              ${savedItems.length} salvo(s) • ${state.completedIds.length} concluído(s) no total
+            </div>
+          </div>
+
+          ${savedItems.length ? `
+            <div class="space-y-5">
+              ${savedItems.map(item => {
+                const done = isCompleted(item.id);
+                const note = state.studyNotes[item.id] || '';
+                return `
+                  <article class="editorial-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row gap-6">
+                    <div class="lg:w-64 shrink-0 cursor-pointer" onclick="openLesson('${item.id}')">
+                      ${renderEditorialCoverSVG(item, 'h-36')}
+                    </div>
+
+                    <div class="flex-1 flex flex-col justify-between space-y-4">
+                      <div>
+                        <div class="flex items-center justify-between gap-2 flex-wrap font-mono text-[11px] text-[var(--ink-secondary)]">
+                          <span>${item.category} • ${item.format} • ${item.duration}</span>
+                          ${done ? `<span class="text-forest-800 dark:text-emerald-400 font-semibold">✓ Concluída</span>` : ''}
+                        </div>
+
+                        <h2 onclick="openLesson('${item.id}')" class="font-serif text-2xl font-bold mt-1 cursor-pointer hover:text-bronze-600 dark:hover:text-amber-400 transition">
+                          ${item.title}
+                        </h2>
+                        <p class="text-xs sm:text-sm text-[var(--ink-secondary)] mt-1">${item.summary}</p>
+
+                        <!-- Personal Study Note -->
+                        <div class="mt-3">
+                          <label class="block font-mono text-[10px] uppercase tracking-wider text-[var(--ink-secondary)] mb-1">
+                            Anotação Pessoal de Estudo
+                          </label>
+                          <textarea
+                            rows="2"
+                            onchange="updateStudyNote('${item.id}', this.value)"
+                            placeholder="Escreva observações, fórmulas ou pontos para aplicar no seu trabalho..."
+                            class="w-full px-3 py-2 rounded-lg surface-muted border border-rule text-xs focus:outline-none focus:border-bronze-600"
+                          >${note}</textarea>
+                        </div>
+                      </div>
+
+                      <div class="flex items-center justify-between gap-3 pt-2 border-t border-rule flex-wrap">
+                        <button onclick="openLesson('${item.id}')" class="text-xs font-semibold text-bronze-700 dark:text-amber-400 hover:underline">
+                          Abrir material completo →
+                        </button>
+
+                        <div class="flex items-center gap-2">
+                          <button onclick="toggleCompleted('${item.id}')" class="px-3 py-1.5 rounded-lg surface-muted border border-rule text-xs font-semibold">
+                            ${done ? 'Desmarcar concluída' : 'Marcar concluída'}
+                          </button>
+                          <button onclick="toggleSaved('${item.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-700 dark:text-rose-400 hover:bg-rose-500/10">
+                            Remover dos salvos
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <div class="editorial-card rounded-2xl p-12 text-center max-w-lg mx-auto my-6">
+              <i data-lucide="bookmark" class="w-8 h-8 text-[var(--ink-secondary)] mx-auto mb-3"></i>
+              <h2 class="font-serif text-2xl font-bold">Sua lista de salvos está vazia</h2>
+              <p class="text-xs sm:text-sm text-[var(--ink-secondary)] mt-2">
+                Salve artigos e aulas durante sua leitura para criar anotações pessoais e acessar rapidamente.
+              </p>
+              <button onclick="navigateTo('library')" class="mt-5 px-5 py-2.5 rounded-lg bg-espresso-900 dark:bg-ivory-50 text-ivory-50 dark:text-espresso-900 text-xs font-semibold">
+                Explorar Biblioteca
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------- MAIN VIEW CONTROLLER --------------------
+    function renderViewport() {
+      const vp = document.getElementById('app-viewport');
+      if (!vp) return;
+
+      if (state.currentLessonId) {
+        vp.innerHTML = renderLessonReaderView(state.currentLessonId, state.currentTrackId);
+      } else if (state.activeTab === 'library') {
+        vp.innerHTML = renderLibraryView();
+      } else if (state.activeTab === 'tracks') {
+        vp.innerHTML = renderTracksView();
+      } else if (state.activeTab === 'saved') {
+        vp.innerHTML = renderSavedView();
+      } else {
+        vp.innerHTML = renderHomeView();
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderApp() {
+      renderNavigation();
+      updateSearchClearButton();
+      renderViewport();
+    }
+
+    // Close search dropdown when clicking outside
+    document.addEventListener('click', e => {
+      const searchInp = document.getElementById('global-search-input');
+      const dropdown = document.getElementById('search-instant-dropdown');
+      if (dropdown && searchInp && !searchInp.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // Bootstrap
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      const searchInp = document.getElementById('global-search-input');
+      if (searchInp && state.searchQuery) {
+        searchInp.value = state.searchQuery;
+      }
+      renderApp();
+    });
+  </script>
+</body>
+</html>

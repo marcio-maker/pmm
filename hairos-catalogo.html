@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HairOS Catálogo — Curadoria & Identidade Capilar</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Luxury) + Plus Jakarta Sans (Clean UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+          },
+          colors: {
+            paper: {
+              50: '#FFFFFF',
+              100: '#F9F8F6',
+              200: '#F2EFEA',
+              300: '#E6E0D6',
+            },
+            charcoal: {
+              700: '#4A4744',
+              800: '#2E2C2A',
+              900: '#1A1918',
+            },
+            terracotta: {
+              100: '#F7EFE8',
+              200: '#ECDAC9',
+              400: '#CFA379',
+              500: '#B8875A',
+              600: '#9C6E44',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-canvas: #F9F8F6;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F2EFEA;
+      --text-ink: #1A1918;
+      --text-muted: #66625E;
+      --accent-gold: #B8875A;
+      --border-hairline: rgba(26, 25, 24, 0.08);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Editorial Masonry Columns */
+    .masonry-grid {
+      column-count: 2;
+      column-gap: 1rem;
+    }
+
+    @media (min-width: 768px) {
+      .masonry-grid {
+        column-count: 3;
+        column-gap: 1.35rem;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .masonry-grid {
+        column-count: 4;
+        column-gap: 1.5rem;
+      }
+    }
+
+    .masonry-item {
+      break-inside: avoid;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .masonry-item {
+        margin-bottom: 1.5rem;
+      }
+    }
+
+    /* Smooth Card Image Zoom */
+    .pin-image {
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+    }
+
+    .pin-card:hover .pin-image {
+      transform: scale(1.035);
+    }
+
+    /* Hide Horizontal Scrollbar */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(184, 135, 90, 0.32);
+      border-radius: 9999px;
+    }
+
+    /* Animations */
+    .fade-in-up {
+      animation: fadeInUp 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Print Reference Card Styling */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-reference-area,
+      #printable-reference-area * {
+        visibility: visible;
+      }
+      #printable-reference-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        background: #FFFFFF !important;
+        padding: 20px !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="selection:bg-terracotta-500 selection:text-white">
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-stack" class="fixed bottom-5 right-5 z-[110] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ==================== STICKY EDITORIAL HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-paper-50/90 backdrop-blur-md border-b border-charcoal-900/8 no-print">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+      <!-- Top Row: Brand, Search Bar, Main Navigation -->
+      <div class="h-18 py-3.5 flex items-center justify-between gap-3 sm:gap-6">
+        <!-- Brand Identity -->
+        <button onclick="navigateTo('explore')" class="flex items-center gap-3 text-left shrink-0 group">
+          <div class="w-9 h-9 rounded-full bg-charcoal-900 text-paper-50 flex items-center justify-center font-serif italic font-bold text-xl tracking-tight group-hover:bg-terracotta-500 transition-colors">
+            H
+          </div>
+          <div>
+            <div class="flex items-baseline gap-1.5">
+              <span class="font-serif font-bold text-2xl tracking-tight text-charcoal-900 leading-none">HairOS</span>
+              <span class="font-serif italic text-lg text-terracotta-500 leading-none">Catálogo</span>
+            </div>
+            <p class="hidden sm:block text-[10px] uppercase tracking-[0.18em] text-charcoal-700/65 mt-0.5">Curadoria & Identidade Capilar</p>
+          </div>
+        </button>
+
+        <!-- Smart Discovery Search Input -->
+        <div class="flex-1 max-w-2xl relative">
+          <i data-lucide="search" class="w-4 h-4 text-charcoal-700/50 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="global-search-input"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            onfocus="setSearchFocused(true)"
+            placeholder="Busque por corte, tonalidade, curvatura, formato de rosto..."
+            class="w-full pl-11 pr-10 py-2.5 rounded-full bg-paper-200/85 hover:bg-paper-200 focus:bg-paper-50 border border-transparent focus:border-terracotta-500/50 text-xs sm:text-sm text-charcoal-900 placeholder:text-charcoal-700/55 focus:outline-none transition-all shadow-xs"
+          />
+          <button
+            id="btn-clear-search"
+            onclick="clearSearchInput()"
+            aria-label="Limpar pesquisa"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-charcoal-900/10 text-charcoal-700"
+          >
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Primary Editorial Navigation -->
+        <nav class="hidden md:flex items-center gap-1.5 shrink-0" id="desktop-nav">
+          <!-- Populated via JS -->
+        </nav>
+      </div>
+
+      <!-- Mobile Navigation Bar -->
+      <nav class="md:hidden flex items-center justify-between gap-1 pb-2.5 overflow-x-auto no-scrollbar" id="mobile-nav">
+        <!-- Populated via JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main id="main-viewport" class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pt-5 pb-20">
+    <!-- Dynamic Views Rendered Here -->
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-charcoal-900/8 bg-paper-50 py-10 px-4 sm:px-6 lg:px-10 no-print">
+    <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-charcoal-700/70">
+      <div class="flex items-center gap-2.5">
+        <span class="font-serif font-bold text-lg text-charcoal-900">HairOS <span class="italic text-terracotta-500 font-normal">Catálogo</span></span>
+        <span>•</span>
+        <span>Atlas Visual de Cortes, Colorimetria & Texturas</span>
+      </div>
+      <div class="flex items-center gap-5">
+        <button onclick="navigateTo('explore')" class="hover:text-charcoal-900 transition">Explorar Galeria</button>
+        <button onclick="navigateTo('collections')" class="hover:text-charcoal-900 transition">Minhas Coleções</button>
+        <button onclick="navigateTo('guide')" class="hover:text-charcoal-900 transition">Guia de Referência</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: ADICIONAR À COLEÇÃO ==================== -->
+  <div id="modal-collection-picker" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal-900/50 backdrop-blur-xs">
+    <div class="bg-paper-50 rounded-3xl w-full max-w-md p-6 shadow-2xl border border-charcoal-900/10 fade-in-up">
+      <div class="flex items-start justify-between pb-4 border-b border-charcoal-900/8">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-terracotta-500">Curadoria Pessoal</span>
+          <h3 class="font-serif text-2xl font-bold text-charcoal-900 mt-0.5">Salvar em Coleção</h3>
+        </div>
+        <button onclick="closeCollectionPicker()" class="p-2 rounded-full bg-paper-200 hover:bg-paper-300 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="picker-reference-preview" class="mt-4 flex items-center gap-3 p-2.5 rounded-2xl bg-paper-100 border border-charcoal-900/6">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="mt-4 space-y-2 max-h-56 overflow-y-auto pr-1" id="picker-collections-list">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Create New Collection Inline -->
+      <form onsubmit="createCollectionFromPicker(event)" class="mt-4 pt-4 border-t border-charcoal-900/8">
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-charcoal-700/75 mb-2">Criar nova pasta temática</label>
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="picker-new-col-name"
+            placeholder="Ex: Referências Iluminado 2026"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-paper-100 border border-charcoal-900/12 text-xs focus:outline-none focus:border-terracotta-500"
+          />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-charcoal-900 hover:bg-terracotta-500 text-paper-50 text-xs font-semibold transition shrink-0">
+            Criar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOVA / EDITAR COLEÇÃO ==================== -->
+  <div id="modal-collection-form" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal-900/50 backdrop-blur-xs">
+    <div class="bg-paper-50 rounded-3xl w-full max-w-md p-6 shadow-2xl border border-charcoal-900/10 fade-in-up">
+      <div class="flex items-start justify-between pb-4 border-b border-charcoal-900/8">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-terracotta-500">Moodboard Capilar</span>
+          <h3 id="col-form-title" class="font-serif text-2xl font-bold text-charcoal-900 mt-0.5">Nova Coleção</h3>
+        </div>
+        <button onclick="closeCollectionForm()" class="p-2 rounded-full bg-paper-200 hover:bg-paper-300 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveCollectionForm(event)" class="mt-5 space-y-4">
+        <input type="hidden" id="col-form-id" />
+        <div>
+          <label class="block text-xs font-semibold text-charcoal-800 mb-1.5">Nome da Coleção *</label>
+          <input
+            type="text"
+            id="col-form-name"
+            required
+            placeholder="Ex: Meu Próximo Corte"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-100 border border-charcoal-900/12 text-sm focus:outline-none focus:border-terracotta-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-charcoal-800 mb-1.5">Descrição ou Notas de Estilo</label>
+          <textarea
+            id="col-form-desc"
+            rows="3"
+            placeholder="Ex: Ideias com camadas leves e movimento frontal para mostrar na próxima consulta..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-paper-100 border border-charcoal-900/12 text-sm focus:outline-none focus:border-terracotta-500"
+          ></textarea>
+        </div>
+        <div class="pt-3 border-t border-charcoal-900/8 flex justify-end gap-2">
+          <button type="button" onclick="closeCollectionForm()" class="px-4 py-2.5 rounded-xl bg-paper-200 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-charcoal-900 hover:bg-terracotta-500 text-paper-50 text-xs font-semibold transition">
+            Salvar Coleção
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN LIGHTBOX ==================== -->
+  <div id="image-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 sm:p-8 bg-charcoal-900/92 backdrop-blur-md cursor-zoom-out">
+    <button onclick="closeLightbox()" class="absolute top-5 right-5 p-3 rounded-full bg-white/15 text-white hover:bg-white/25 transition">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <img id="lightbox-img" src="" alt="Visualização ampliada" class="max-h-[90vh] max-w-[92vw] object-contain rounded-2xl shadow-2xl" />
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // -------------------- CURATED EDITORIAL HAIR CATALOG DATA (22 REFERENCES) --------------------
+    // Authentic Unsplash portrait photography with aspect ratio diversity & SVG fallback protection
+    const HAIR_CATALOG = [
+      {
+        id: 'ref-001',
+        code: 'REF-001',
+        title: 'Morena Iluminada Avelã & Mel Dourado',
+        category: 'Coloração & Tonalidades',
+        length: 'Longo',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Morenas Iluminadas',
+        style: 'Natural & Orgânico',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1580618672591-eb180b1a973f?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#3B281E', label: 'Base Castanho Médio (4.0)' },
+          { hex: '#8F643E', label: 'Mechas Avelã (7.3)' },
+          { hex: '#C69A6B', label: 'Contorno Mel Dourado (8.34)' }
+        ],
+        editorialNote: 'Iluminação orgânica construída à mão livre que preserva a profundidade da raiz natural enquanto acende o contorno facial e as pontas com reflexos quentes de avelã e mel.',
+        techSheet: {
+          cutBase: 'Base longa suavemente arredondada com camadas desconectadas a partir do queixo para dar fluidez às ondas.',
+          colorTechnique: 'Freehands / Balayage reversa mantendo 70% do fundo natural 4.0 e tonalizando mechas finas em altura 7.3 e 8.34.',
+          styling: 'Escova modelada larga com protetor térmico e finalização com óleo leve de camélia para brilho espelhado.',
+          faceShapes: 'Oval, Coração e Quadrado — o contorno iluminado suaviza ângulos mandibulares.',
+          maintenance: 'Baixa a Moderada • Retoque de cor a cada 4 a 6 meses; matização a cada 45 dias.'
+        },
+        tags: ['morena iluminada', 'avelã', 'mel', 'ondas naturais', 'balayage', 'contorno iluminado']
+      },
+      {
+        id: 'ref-002',
+        code: 'REF-002',
+        title: 'French Bob Clássico com Franja Leve',
+        category: 'Cortes',
+        length: 'Curto',
+        texture: 'Liso (1)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Minimalista',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#231A16', label: 'Castanho Expresso (3.0)' },
+          { hex: '#4A3529', label: 'Reflexo Cacau Profundo (5.0)' }
+        ],
+        editorialNote: 'A elegância parisiense traduzida em linhas precisas na altura dos lábios, acompanhada de uma franja desfiada que emoldura o olhar sem pesar.',
+        techSheet: {
+          cutBase: 'Bob reto na altura da linha da boca com leve graduação interna na nuca para encaixe natural.',
+          colorTechnique: 'Coloração global gloss em tom expresso intenso (3.0) para máxima reflexão de luz.',
+          styling: 'Secagem direcionada com escova raquete e pomada de brilho suave nas pontas.',
+          faceShapes: 'Oval, Triangular e Longo — cria equilíbrio horizontal e destaca maçãs do rosto.',
+          maintenance: 'Moderada • Corte de manutenção a cada 5 a 6 semanas para preservar o desenho geométrico.'
+        },
+        tags: ['bob francês', 'french bob', 'corte curto', 'franja', 'minimalista', 'castanho escuro']
+      },
+      {
+        id: 'ref-003',
+        code: 'REF-003',
+        title: 'Butterfly Cut Volumoso com Camadas Aéreas',
+        category: 'Cortes',
+        length: 'Longo',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Moderno & Desfiado',
+        aspect: 'aspect-[2/3]',
+        image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#3D2B22', label: 'Castanho Canela (5.0)' },
+          { hex: '#75533E', label: 'Nuance Caramelo Suave (6.3)' }
+        ],
+        editorialNote: 'Inspirado na leveza das asas de borboleta, este corte combina camadas curtas no topo que criam volume imediato sem sacrificar o comprimento.',
+        techSheet: {
+          cutBase: 'Camadas progressivas em dois níveis: moldura frontal na altura da clavícula e comprimento longo repicado.',
+          colorTechnique: 'Banho de brilho castanho canela com transparências sutis nas pontas.',
+          styling: 'Escova modeladora com bobes largos no topo da cabeça para sustentação e movimento.',
+          faceShapes: 'Redondo, Oval e Diamante — alonga a silhueta e traz dinamismo.',
+          maintenance: 'Baixa • Aparar pontas e renovar camadas a cada 8 a 10 semanas.'
+        },
+        tags: ['butterfly cut', 'camadas', 'volume', 'corte longo', 'franja cortina', 'movimento']
+      },
+      {
+        id: 'ref-004',
+        code: 'REF-004',
+        title: 'Ruivo Acobreado Vibrante & Luminoso',
+        category: 'Coloração & Tonalidades',
+        length: 'Médio',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Ruivos & Acobreados',
+        style: 'Editorial',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#8E3B1E', label: 'Base Cobre Intenso (7.44)' },
+          { hex: '#C46233', label: 'Reflexo Tangerina Dourado (8.43)' },
+          { hex: '#E08C5A', label: 'Luz Solar nas Pontas (9.4)' }
+        ],
+        editorialNote: 'Um cobre sofisticado com luminosidade multidimensional que evita a aparência monocromática, trazendo calor e magnetismo à pele.',
+        techSheet: {
+          cutBase: 'Long bob texturizado abaixo dos ombros com pontas desfiadas na navalha.',
+          colorTechnique: 'Base 7.44 + mechas sutis iluminadas tonalizadas em 8.43 para efeito solar natural.',
+          styling: 'Ondas desconstruídas com modelador largo e spray de brilho protetor UV.',
+          faceShapes: 'Todos os formatos — especialmente valorizado em peles claras e neutras com subtom quente.',
+          maintenance: 'Alta • Retoque de raiz a cada 30 dias e máscara pigmentante cobre quinzenal.'
+        },
+        tags: ['ruivo acobreado', 'cobre', 'ginger', 'long bob', 'coloração vibrante']
+      },
+      {
+        id: 'ref-005',
+        code: 'REF-005',
+        title: 'Cachos Definidos 3B/3C com Volume Escultural',
+        category: 'Texturas Naturais',
+        length: 'Médio',
+        texture: 'Cacheado (3A-3C)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Natural & Orgânico',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#1F1815', label: 'Castanho Natural Profundo (2.0)' },
+          { hex: '#523B2E', label: 'Reflexo Café Torrado (4.3)' }
+        ],
+        editorialNote: 'Corte a seco executado cacho a cacho para respeitar o fator encolhimento e construir uma silhueta arredondada cheia de definição e leveza.',
+        techSheet: {
+          cutBase: 'Corte a seco em formato arredondado com camadas internas estratégicas para distribuição de volume.',
+          colorTechnique: 'Cor natural preservada com selagem ácida para definição da cutícula e brilho.',
+          styling: 'Fitagem estruturada com creme nutritivo + gelatina leve, secagem com difusor sem toque.',
+          faceShapes: 'Oval, Coração e Longo — equilibra proporções com moldura orgânica.',
+          maintenance: 'Baixa • Corte de manutenção a cada 3 meses; umectação semanal.'
+        },
+        tags: ['cachos definidos', 'corte a seco', 'cacheado', '3b', '3c', 'volume natural']
+      },
+      {
+        id: 'ref-006',
+        code: 'REF-006',
+        title: 'Loiro Manteiga Perolado & Raiz Esfumada',
+        category: 'Coloração & Tonalidades',
+        length: 'Longo',
+        texture: 'Liso (1)',
+        colorFamily: 'Loiros & Platinados',
+        style: 'Clássico & Polido',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1492106087820-71f1a00d2b11?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#7A6855', label: 'Raiz Esfumada Louro Escuro (7.1)' },
+          { hex: '#D9C29C', label: 'Loiro Manteiga (9.31)' },
+          { hex: '#EFE3CE', label: 'Pontas Champanhe Perolado (10.21)' }
+        ],
+        editorialNote: 'A transição suave da raiz esfumada elimina marcas de crescimento e entrega um loiro cremoso, luminoso e extremamente polido.',
+        techSheet: {
+          cutBase: 'Corte longo reto com leve desfiado frontal na altura do busto.',
+          colorTechnique: 'Micro-mechas costuradas com proteção Plex + raiz esfumada 7.1 e tonalização 9.31 + 10.21.',
+          styling: 'Escova lisa alinhada com sérum reparador de pontas.',
+          faceShapes: 'Oval, Redondo e Quadrado — linhas verticais alongam o pescoço e o rosto.',
+          maintenance: 'Moderada • Matização e reconstrução a cada 4 semanas; retoque de mechas em 4 meses.'
+        },
+        tags: ['loiro manteiga', 'loiro perolado', 'raiz esfumada', 'mechas', 'cabelo liso']
+      },
+      {
+        id: 'ref-007',
+        code: 'REF-007',
+        title: 'Coque Escultórico Polido (Clean Girl Sleek)',
+        category: 'Penteados',
+        length: 'Médio',
+        texture: 'Liso (1)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Minimalista',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#261D18', label: 'Castanho Expresso Polido' },
+          { hex: '#594539', label: 'Brilho Acetinado' }
+        ],
+        editorialNote: 'Arquitetura minimalista com risca central milimétrica e acabamento acetinado que destaca a estrutura óssea, joias e maquiagem.',
+        techSheet: {
+          cutBase: 'Ideal para fios médios a longos com base uniforme.',
+          colorTechnique: 'Gloss transparente pré-penteado para alinhamento total de frizz.',
+          styling: 'Divisão central precisa, alinhamento com cera em bastão e óleo nutritivo, torção baixa estruturada.',
+          faceShapes: 'Oval, Diamante e Coração — realça sobrancelhas, olhos e linha da mandíbula.',
+          maintenance: 'Penteado de ocasião • Durabilidade superior a 12 horas com fixação flexível.'
+        },
+        tags: ['coque baixo', 'penteado polido', 'clean girl', 'minimalista', 'noiva', 'festa']
+      },
+      {
+        id: 'ref-008',
+        code: 'REF-008',
+        title: 'Pixie Moderno Texturizado com Franja Lateral',
+        category: 'Cortes',
+        length: 'Curto',
+        texture: 'Liso (1)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Moderno & Desfiado',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#2D221C', label: 'Castanho Natural (4.0)' },
+          { hex: '#634C3E', label: 'Nuance Tabaco Suave (6.7)' }
+        ],
+        editorialNote: 'Atitude contemporânea com laterais ajustadas e topo alongado que permite variações entre o polido clássico e o despojado texturizado.',
+        techSheet: {
+          cutBase: 'Pixie alongado no topo (8 a 10 cm) com costeletas finas e nuca batida suave.',
+          colorTechnique: 'Tonalização natural para profundidade de raiz e textura visual nos fios do topo.',
+          styling: 'Secagem com dedos e pasta modeladora matte para definição das mechas frontais.',
+          faceShapes: 'Oval, Coração e Diamante — valoriza o olhar e o desenho do pescoço.',
+          maintenance: 'Alta • Manutenção de corte a cada 4 semanas.'
+        },
+        tags: ['pixie moderno', 'corte curto', 'joãozinho feminino', 'desfiado', 'prático']
+      },
+      {
+        id: 'ref-009',
+        code: 'REF-009',
+        title: 'Tapered Cut Crespo 4B/4C com Coroa Definida',
+        category: 'Texturas Naturais',
+        length: 'Curto',
+        texture: 'Crespo (4A-4C)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Editorial',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1523824921871-d6f1a15151f1?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#171412', label: 'Preto Natural Intenso (1.0)' },
+          { hex: '#3B2F28', label: 'Subtom Café Escuro' }
+        ],
+        editorialNote: 'Geometria elegante que combina laterais afiladas com volume concentrado no topo, exaltando a arquitetura natural dos fios crespos.',
+        techSheet: {
+          cutBase: 'Tapered cut com transição gradual nas têmporas e nuca, preservando altura no topo.',
+          colorTechnique: 'Hidratação profunda com óleos vegetais para luminosidade natural do fio crespo.',
+          styling: 'Técnica LOC (Líquido, Óleo, Creme) e finalização com esponja nudred ou finger coils no topo.',
+          faceShapes: 'Todos os formatos — cria alongamento vertical sofisticado.',
+          maintenance: 'Moderada • Acabamento das laterais a cada 3 a 4 semanas.'
+        },
+        tags: ['cabelo crespo', 'tapered cut', '4b', '4c', 'black power curto', 'textura natural']
+      },
+      {
+        id: 'ref-010',
+        code: 'REF-010',
+        title: 'Grisalho Natural Prateado & Corte em Camadas',
+        category: 'Coloração & Tonalidades',
+        length: 'Médio',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Grisalhos & Silver',
+        style: 'Natural & Orgânico',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1567532939604-b6b5b0db2604?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#6E7175', label: 'Cinza Grafite Natural' },
+          { hex: '#B9BDC2', label: 'Prata Luminoso' },
+          { hex: '#E8EAED', label: 'Branco Perolado' }
+        ],
+        editorialNote: 'Transição grisalha celebrada com corte dinâmico na altura dos ombros e matização iluminadora que neutraliza qualquer amarelado.',
+        techSheet: {
+          cutBase: 'Médio repicado na clavícula com franja lateral fluida para integrar fios brancos e pigmentados.',
+          colorTechnique: 'Lowlights suaves ou matização silver translúcida para brilho cristalino.',
+          styling: 'Leave-in hidratante leve e secagem natural ou difusor suave.',
+          faceShapes: 'Oval, Quadrado e Coração.',
+          maintenance: 'Baixa • Matização desamareladora a cada 30 dias e hidratação nutritiva.'
+        },
+        tags: ['grisalho natural', 'cabelo branco', 'silver', 'transição grisalha', 'prateado']
+      },
+      {
+        id: 'ref-011',
+        code: 'REF-011',
+        title: 'Long Bob Assimétrico Champagne Blonde',
+        category: 'Cortes',
+        length: 'Médio',
+        texture: 'Liso (1)',
+        colorFamily: 'Loiros & Platinados',
+        style: 'Clássico & Polido',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1500917293891-ef795e70e1f6?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#8A7967', label: 'Raiz Natural Esfumada (7.0)' },
+          { hex: '#DFC9A6', label: 'Champagne Neutro (9.23)' },
+          { hex: '#F3E9D8', label: 'Brilho Pérola (10.12)' }
+        ],
+        editorialNote: 'Base levemente inclinada para a frente que cria uma linha de pescoço alongada e moderna, potencializada pelo loiro champagne neutro.',
+        techSheet: {
+          cutBase: 'Long bob com bico frontal sutil (2 cm mais longo na frente) e pontas desfiadas internamente.',
+          colorTechnique: 'AirTouch suave nas pontas e contorno em tom champagne neutro (9.23).',
+          styling: 'Escova modelada com pontas viradas levemente para dentro.',
+          faceShapes: 'Redondo, Oval e Quadrado — linhas diagonais afinam o contorno facial.',
+          maintenance: 'Moderada • Corte a cada 8 semanas; tratamento reconstrutor mensal.'
+        },
+        tags: ['long bob', 'lob', 'assimétrico', 'loiro champagne', 'corte médio']
+      },
+      {
+        id: 'ref-012',
+        code: 'REF-012',
+        title: 'Tranças Boho Knotless com Pontas Soltas',
+        category: 'Penteados',
+        length: 'Longo',
+        texture: 'Crespo (4A-4C)',
+        colorFamily: 'Morenas Iluminadas',
+        style: 'Editorial',
+        aspect: 'aspect-[2/3]',
+        image: 'https://images.unsplash.com/photo-1509967419530-da38b4704bc6?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#241B16', label: 'Raiz Natural (2.0)' },
+          { hex: '#7A5236', label: 'Mechas Mel & Caramelo (6.34)' }
+        ],
+        editorialNote: 'Tranças sem nó na raiz que garantem conforto imediato e leveza, intercaladas com mechas cacheadas soltas em tom mel para um ar romântico.',
+        techSheet: {
+          cutBase: 'Comprimento longo na cintura com acabamento orgânico e cachos soltos.',
+          colorTechnique: 'Mistura de fibras premium castanho escuro e mel dourado para profundidade.',
+          styling: 'Mousse fixadora suave para controlar frizz e óleo essencial no couro cabeludo.',
+          faceShapes: 'Todos os formatos — permite múltiplos penteados presos ou semi-presos.',
+          maintenance: 'Durabilidade de 6 a 8 semanas • Higienização quinzenal do couro cabeludo.'
+        },
+        tags: ['tranças boho', 'knotless braids', 'box braids', 'penteado protetor', 'mel']
+      },
+      {
+        id: 'ref-013',
+        code: 'REF-013',
+        title: 'Castanho Chocolate Gloss & Ondas de Seda',
+        category: 'Coloração & Tonalidades',
+        length: 'Longo',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Clássico & Polido',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#2B1D16', label: 'Chocolate Amargo (4.7)' },
+          { hex: '#54382A', label: 'Castanho Aveludado (5.71)' }
+        ],
+        editorialNote: 'A riqueza dos tons monocromáticos de chocolate com luminosidade acetinada, ideal para quem busca aparência de fio saudável e encorpado.',
+        techSheet: {
+          cutBase: 'Corte longo em U suave com camadas discretas nas pontas.',
+          colorTechnique: 'Tonalização ácida demi-permanente 4.7 + 5.71 que sela cutículas sem agredir o córtex.',
+          styling: 'Ondas polidas escovadas com escova de cerdas mistas para efeito sedoso.',
+          faceShapes: 'Todos os formatos.',
+          maintenance: 'Baixa • Banho de brilho a cada 45 a 60 dias.'
+        },
+        tags: ['castanho chocolate', 'gloss', 'cabelo brilhante', 'morena', 'ondas polidas']
+      },
+      {
+        id: 'ref-014',
+        code: 'REF-014',
+        title: 'Shag Hair Moderno com Curtain Bangs',
+        category: 'Cortes',
+        length: 'Médio',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Morenas Iluminadas',
+        style: 'Moderno & Desfiado',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#382920', label: 'Base Castanho Natural (5.0)' },
+          { hex: '#8A674A', label: 'Iluminação Toffee (7.31)' }
+        ],
+        editorialNote: 'Textura despojada com camadas curtas ao redor da coroa e franja cortina que se abre naturalmente sobre as têmporas.',
+        techSheet: {
+          cutBase: 'Shag médio na altura dos ombros com desconexão controlada e pontas leves.',
+          colorTechnique: 'Mechas pontuais estilo sun-kissed nas pontas e na franja.',
+          styling: 'Spray texturizador salino ou mousse leve amassando os fios de baixo para cima.',
+          faceShapes: 'Oval, Longo e Coração — cria largura harmoniosa na região das maçãs.',
+          maintenance: 'Baixa • Aparar franja cortina a cada 4 a 6 semanas.'
+        },
+        tags: ['shag hair', 'curtain bangs', 'franja cortina', 'desfiado', 'moderno']
+      },
+      {
+        id: 'ref-015',
+        code: 'REF-015',
+        title: 'Semi-Preso Romântico com Ondas Cascata',
+        category: 'Penteados',
+        length: 'Longo',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Morenas Iluminadas',
+        style: 'Clássico & Polido',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#3D2B1F', label: 'Base Castanho Quente' },
+          { hex: '#B08456', label: 'Reflexos Dourados' }
+        ],
+        editorialNote: 'Torções delicadas laterais que convergem na parte posterior deixando o comprimento cair em ondas amplas, perfeito para celebrações ao ar livre.',
+        techSheet: {
+          cutBase: 'Comprimento médio a longo com camadas frontais para soltar mechas suaves.',
+          colorTechnique: 'Mechas iluminadas valorizam o entrelaçamento do penteado.',
+          styling: 'Preparação com mousse de volume na raiz, modelador 32mm e fixação leve sem rigidez.',
+          faceShapes: 'Todos os formatos — as mechas frontais soltas emolduram suavemente.',
+          maintenance: 'Penteado de evento • Ideal para madrinhas, formaturas e jantares.'
+        },
+        tags: ['semi-preso', 'penteado festa', 'madrinha', 'ondas cascata', 'romântico']
+      },
+      {
+        id: 'ref-016',
+        code: 'REF-016',
+        title: 'Platinado Gelo Editorial & Corte Reto',
+        category: 'Coloração & Tonalidades',
+        length: 'Curto',
+        texture: 'Liso (1)',
+        colorFamily: 'Loiros & Platinados',
+        style: 'Editorial',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#D8DCE0', label: 'Platinado Gelo (10.1)' },
+          { hex: '#F2F4F7', label: 'Brilho Nórdico (10.89)' }
+        ],
+        editorialNote: 'Impacto visual puro: descoloração global uniforme combinada com corte blunt na altura do queixo para uma estética fashion contemporânea.',
+        techSheet: {
+          cutBase: 'Blunt bob reto na altura da mandíbula sem camadas aparentes.',
+          colorTechnique: 'Descoloração global com proteção de pontes dissulfeto e tonalização 10.1 + 10.89.',
+          styling: 'Secagem lisa com protetor térmico e óleo cristalino para evitar opacidade.',
+          faceShapes: 'Oval, Coração e Diamante.',
+          maintenance: 'Alta • Retoque de raiz a cada 4 semanas e cronograma de reconstrução semanal.'
+        },
+        tags: ['platinado', 'loiro gelo', 'blunt bob', 'editorial', 'corte reto']
+      },
+      {
+        id: 'ref-017',
+        code: 'REF-017',
+        title: 'Cachos Longos 3A com Iluminação Caramelo',
+        category: 'Texturas Naturais',
+        length: 'Longo',
+        texture: 'Cacheado (3A-3C)',
+        colorFamily: 'Morenas Iluminadas',
+        style: 'Natural & Orgânico',
+        aspect: 'aspect-[2/3]',
+        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#2E1F18', label: 'Raiz Natural (3.0)' },
+          { hex: '#94623C', label: 'Caramelo Tostado (7.34)' },
+          { hex: '#C79263', label: 'Mel Suave nas Pontas (8.3)' }
+        ],
+        editorialNote: 'Pontos de luz pintados individualmente nas curvas externas dos cachos para criar profundidade tridimensional e brilho sob a luz natural.',
+        techSheet: {
+          cutBase: 'Camadas longas em cascata para evitar efeito pirâmide e valorizar o balanço.',
+          colorTechnique: 'Pintura de cachos (Curl Painting) com descoloração suave e tratamento lipídico.',
+          styling: 'Creme de pentear hidratante + técnica plopping com toalha de microfibra.',
+          faceShapes: 'Todos os formatos.',
+          maintenance: 'Baixa a Moderada • Retoque de iluminação a cada 5 meses; nutrição quinzenal.'
+        },
+        tags: ['cachos iluminados', 'caramelo', 'cabelo cacheado longo', '3a', 'curl painting']
+      },
+      {
+        id: 'ref-018',
+        code: 'REF-018',
+        title: 'Strawberry Blonde & Ondas Suaves',
+        category: 'Coloração & Tonalidades',
+        length: 'Médio',
+        texture: 'Ondulado (2A-2C)',
+        colorFamily: 'Ruivos & Acobreados',
+        style: 'Natural & Orgânico',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#B57B56', label: 'Loiro Dourado Acobreado (8.34)' },
+          { hex: '#DDA982', label: 'Reflexo Pêssego Champagne (9.43)' }
+        ],
+        editorialNote: 'O encontro delicado entre o loiro dourado e o cobre pastel, criando um tom pêssego luminoso que ilumina instantaneamente o semblante.',
+        techSheet: {
+          cutBase: 'Médio na altura dos ombros com pontas leves.',
+          colorTechnique: 'Base clara tonalizada com mistura 8.34 + 9.43 para nuance pêssego translúcida.',
+          styling: 'Ondas naturais com escova modeladora e spray de brilho.',
+          faceShapes: 'Oval, Coração e Longo.',
+          maintenance: 'Moderada • Banho de brilho a cada 30 a 40 dias.'
+        },
+        tags: ['strawberry blonde', 'ruivo dourado', 'pêssego', 'loiro acobreado']
+      },
+      {
+        id: 'ref-019',
+        code: 'REF-019',
+        title: 'Rabo de Cavalo Alto Escultural com Fita de Cabelo',
+        category: 'Penteados',
+        length: 'Longo',
+        texture: 'Liso (1)',
+        colorFamily: 'Castanhos & Chocolate',
+        style: 'Editorial',
+        aspect: 'aspect-[4/5]',
+        image: 'https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#211915', label: 'Castanho Intenso' },
+          { hex: '#4F3C30', label: 'Reflexo Acetinado' }
+        ],
+        editorialNote: 'Efeito lifting imediato com base polida no topo da cabeça, elástico oculto por mecha envolvida e pontas fluidas com movimento.',
+        techSheet: {
+          cutBase: 'Fios médios a longos.',
+          colorTechnique: 'Gloss de brilho para acabamento espelhado na raiz.',
+          styling: 'Escova alinhada na raiz, fixação firme na coroa e modelagem suave nas pontas.',
+          faceShapes: 'Todos os formatos — alonga o perfil e destaca o maxilar.',
+          maintenance: 'Penteado de ocasião • Excelente fixação para eventos noturnos.'
+        },
+        tags: ['rabo de cavalo', 'ponytail', 'penteado moderno', 'festa', 'polido']
+      },
+      {
+        id: 'ref-020',
+        code: 'REF-020',
+        title: 'Afro Volumoso Natural com Halo Iluminado',
+        category: 'Texturas Naturais',
+        length: 'Médio',
+        texture: 'Crespo (4A-4C)',
+        colorFamily: 'Morenas Iluminadas',
+        style: 'Natural & Orgânico',
+        aspect: 'aspect-[3/4]',
+        image: 'https://images.unsplash.com/photo-1589156280159-27698a70f29e?auto=format&fit=crop&w=900&q=85',
+        swatches: [
+          { hex: '#1C1613', label: 'Base Crespa Natural (1.0)' },
+          { hex: '#7C5438', label: 'Halo Bronze Quente (6.34)' }
+        ],
+        editorialNote: 'Coroa arredondada esculpida com precisão para valorizar a plenitude dos fios crespos, com reflexos bronze sutis nas pontas externas.',
+        techSheet: {
+          cutBase: 'Corte arredondado tridimensional executado a seco.',
+          colorTechnique: 'Reflexos bronze pontuais apenas nas extremidades externas com reposição lipídica intensa.',
+          styling: 'Hidratação com manteiga de karité leve e pente garfo na raiz para amplitude.',
+          faceShapes: 'Todos os formatos.',
+          maintenance: 'Baixa • Hidratação semanal e aparar pontas a cada 3 meses.'
+        },
+        tags: ['black power', 'cabelo crespo', 'afro volumoso', '4a', '4c', 'bronze']
+      }
+    ];
+
+    const QUICK_SUGGESTIONS = [
+      'Morena Iluminada',
+      'French Bob',
+      'Butterfly Cut',
+      'Ruivo Acobreado',
+      'Cachos Definidos',
+      'Loiro Manteiga',
+      'Grisalho Natural',
+      'Coque Polido'
+    ];
+
+    // -------------------- STATE MANAGEMENT (LOCALSTORAGE) --------------------
+    const STORAGE_KEY = 'hairos_catalogo_v1';
+
+    function loadInitialState() {
+      const defaults = {
+        activeTab: 'explore', // 'explore' | 'collections' | 'guide'
+        selectedReferenceId: null, // when open, displays individual reference page
+        activeCollectionId: null, // when viewing inside a specific collection
+        searchQuery: '',
+        filters: {
+          category: 'Todos',
+          length: 'Todos',
+          texture: 'Todos',
+          colorFamily: 'Todos',
+          style: 'Todos'
+        },
+        favorites: ['ref-001', 'ref-002', 'ref-005'],
+        collections: [
+          {
+            id: 'col-1',
+            name: 'Meu Próximo Corte',
+            description: 'Ideias de comprimento médio e curto com leveza e movimento.',
+            items: ['ref-002', 'ref-003', 'ref-011']
+          },
+          {
+            id: 'col-2',
+            name: 'Ideias de Iluminado',
+            description: 'Tons quentes de avelã, mel e champagne para conversar com o colorista.',
+            items: ['ref-001', 'ref-006', 'ref-017']
+          },
+          {
+            id: 'col-3',
+            name: 'Penteados & Eventos',
+            description: 'Referências minimalistas e românticas para ocasiões especiais.',
+            items: ['ref-007', 'ref-015']
+          }
+        ]
+      };
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return defaults;
+        const parsed = JSON.parse(saved);
+        return {
+          ...defaults,
+          ...parsed,
+          filters: { ...defaults.filters, ...(parsed.filters || {}) }
+        };
+      } catch (e) {
+        console.error('Erro ao ler LocalStorage:', e);
+        return defaults;
+      }
+    }
+
+    let state = loadInitialState();
+    let pickerTargetRefId = null;
+    let detailImageFilter = 'normal'; // 'normal' | 'warm' | 'bw'
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Erro ao salvar LocalStorage:', e);
+      }
+    }
+
+    // -------------------- HELPER UTILITIES --------------------
+    function getReferenceById(id) {
+      return HAIR_CATALOG.find(item => item.id === id);
+    }
+
+    function isFavorite(refId) {
+      return state.favorites.includes(refId);
+    }
+
+    function handleImageFallback(imgEl, title, bgHex = '#E6E0D6') {
+      const safeTitle = (title || 'HairOS Catálogo').slice(0, 28);
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">
+          <rect width="600" height="800" fill="${bgHex}"/>
+          <circle cx="300" cy="340" r="95" fill="none" stroke="#1A1918" stroke-opacity="0.18" stroke-width="1.5"/>
+          <text x="300" y="348" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="32" fill="#1A1918" fill-opacity="0.65">HairOS</text>
+          <text x="300" y="485" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#1A1918" fill-opacity="0.7">${safeTitle}</text>
+        </svg>
+      `;
+      imgEl.onerror = null;
+      imgEl.src = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function showToast(message, icon = 'sparkles') {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-charcoal-900 text-paper-50 px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 text-xs font-medium transition-all duration-300 fade-in-up';
+      toast.innerHTML = `
+        <i data-lucide="${icon}" class="w-4 h-4 text-terracotta-400 shrink-0"></i>
+        <span class="flex-1">${message}</span>
+      `;
+      stack.appendChild(toast);
+      lucide.createIcons({ root: toast });
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    function copyTextSafe(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast(successMsg, 'check');
+    }
+
+    // -------------------- NAVIGATION & ACTIONS --------------------
+    function navigateTo(tab) {
+      state.activeTab = tab;
+      state.selectedReferenceId = null;
+      if (tab !== 'collections') {
+        state.activeCollectionId = null;
+      }
+      persistState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openReferenceDetail(refId) {
+      state.selectedReferenceId = refId;
+      detailImageFilter = 'normal';
+      persistState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeReferenceDetail() {
+      state.selectedReferenceId = null;
+      persistState();
+      renderApp();
+    }
+
+    function toggleFavorite(refId, event) {
+      if (event) event.stopPropagation();
+      const idx = state.favorites.indexOf(refId);
+      if (idx === -1) {
+        state.favorites.unshift(refId);
+        showToast('Referência salva nos seus Favoritos.', 'heart');
+      } else {
+        state.favorites.splice(idx, 1);
+        showToast('Removida dos Favoritos.', 'heart-off');
+      }
+      persistState();
+      renderApp();
+    }
+
+    function shareReference(refId, event) {
+      if (event) event.stopPropagation();
+      const ref = getReferenceById(refId);
+      if (!ref) return;
+      const summary = [
+        `✨ Referência Capilar — HairOS Catálogo (${ref.code})`,
+        `Estilo: ${ref.title}`,
+        `• Categoria: ${ref.category} | Comprimento: ${ref.length}`,
+        `• Curvatura: ${ref.texture} | Tonalidade: ${ref.colorFamily}`,
+        `• Base do Corte: ${ref.techSheet.cutBase}`,
+        `• Técnica de Cor: ${ref.techSheet.colorTechnique}`,
+        `• Manutenção: ${ref.techSheet.maintenance}`
+      ].join('\n');
+
+      copyTextSafe(summary, 'Ficha técnica copiada! Pronta para enviar ao seu cabeleireiro.');
+    }
+
+    // -------------------- SEARCH & MULTI-DIMENSIONAL FILTERS --------------------
+    function handleSearchInput(val) {
+      state.searchQuery = val;
+      if (state.selectedReferenceId) {
+        state.selectedReferenceId = null;
+      }
+      if (state.activeTab !== 'explore') {
+        state.activeTab = 'explore';
+      }
+      persistState();
+      updateSearchClearBtn();
+      renderMainViewport();
+    }
+
+    function setSearchFocused() {
+      if (state.selectedReferenceId || state.activeTab !== 'explore') {
+        state.selectedReferenceId = null;
+        state.activeTab = 'explore';
+        persistState();
+        renderApp();
+        const input = document.getElementById('global-search-input');
+        if (input) input.focus();
+      }
+    }
+
+    function applyQuickChip(term) {
+      const input = document.getElementById('global-search-input');
+      if (input) input.value = term;
+      state.searchQuery = term;
+      state.selectedReferenceId = null;
+      state.activeTab = 'explore';
+      persistState();
+      updateSearchClearBtn();
+      renderApp();
+    }
+
+    function clearSearchInput() {
+      const input = document.getElementById('global-search-input');
+      if (input) input.value = '';
+      state.searchQuery = '';
+      persistState();
+      updateSearchClearBtn();
+      renderApp();
+    }
+
+    function updateSearchClearBtn() {
+      const btn = document.getElementById('btn-clear-search');
+      if (!btn) return;
+      if (state.searchQuery && state.searchQuery.trim().length > 0) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function setFilter(key, value) {
+      state.filters[key] = value;
+      persistState();
+      renderApp();
+    }
+
+    function resetAllFilters() {
+      state.searchQuery = '';
+      const input = document.getElementById('global-search-input');
+      if (input) input.value = '';
+      state.filters = {
+        category: 'Todos',
+        length: 'Todos',
+        texture: 'Todos',
+        colorFamily: 'Todos',
+        style: 'Todos'
+      };
+      persistState();
+      updateSearchClearBtn();
+      renderApp();
+    }
+
+    function hasActiveFilters() {
+      const f = state.filters;
+      return (
+        (state.searchQuery && state.searchQuery.trim() !== '') ||
+        f.category !== 'Todos' ||
+        f.length !== 'Todos' ||
+        f.texture !== 'Todos' ||
+        f.colorFamily !== 'Todos' ||
+        f.style !== 'Todos'
+      );
+    }
+
+    function getFilteredCatalog() {
+      const q = (state.searchQuery || '').trim().toLowerCase();
+      const f = state.filters;
+
+      return HAIR_CATALOG.filter(item => {
+        if (f.category !== 'Todos' && item.category !== f.category) return false;
+        if (f.length !== 'Todos' && item.length !== f.length) return false;
+        if (f.texture !== 'Todos' && item.texture !== f.texture) return false;
+        if (f.colorFamily !== 'Todos' && item.colorFamily !== f.colorFamily) return false;
+        if (f.style !== 'Todos' && item.style !== f.style) return false;
+
+        if (!q) return true;
+
+        const searchableBlob = [
+          item.title,
+          item.code,
+          item.category,
+          item.length,
+          item.texture,
+          item.colorFamily,
+          item.style,
+          item.editorialNote,
+          item.techSheet.cutBase,
+          item.techSheet.colorTechnique,
+          item.techSheet.faceShapes,
+          ...(item.tags || [])
+        ].join(' ').toLowerCase();
+
+        return searchableBlob.includes(q);
+      });
+    }
+
+    // -------------------- COLLECTIONS PICKER & CRUD --------------------
+    function openCollectionPicker(refId, event) {
+      if (event) event.stopPropagation();
+      pickerTargetRefId = refId;
+      const ref = getReferenceById(refId);
+      if (!ref) return;
+
+      const preview = document.getElementById('picker-reference-preview');
+      preview.innerHTML = `
+        <img src="${ref.image}" onerror="handleImageFallback(this, '${ref.title}')" alt="${ref.title}" class="w-12 h-14 object-cover rounded-xl shrink-0" />
+        <div class="min-w-0">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-terracotta-500">${ref.code}</p>
+          <p class="text-xs font-bold text-charcoal-900 truncate">${ref.title}</p>
+          <p class="text-[11px] text-charcoal-700/70 truncate">${ref.length} • ${ref.colorFamily}</p>
+        </div>
+      `;
+
+      renderCollectionPickerList();
+
+      const modal = document.getElementById('modal-collection-picker');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons({ root: modal });
+    }
+
+    function closeCollectionPicker() {
+      const modal = document.getElementById('modal-collection-picker');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pickerTargetRefId = null;
+    }
+
+    function renderCollectionPickerList() {
+      const list = document.getElementById('picker-collections-list');
+      if (!list || !pickerTargetRefId) return;
+
+      list.innerHTML = state.collections.map(col => {
+        const isSaved = col.items.includes(pickerTargetRefId);
+        return `
+          <button type="button" onclick="toggleItemInCollection('${col.id}', '${pickerTargetRefId}')"
+            class="w-full p-3 rounded-2xl border text-left flex items-center justify-between gap-3 transition ${
+              isSaved
+                ? 'bg-terracotta-100/70 border-terracotta-500/40'
+                : 'bg-paper-100 hover:bg-paper-200/70 border-charcoal-900/8'
+            }">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-charcoal-900 truncate">${col.name}</p>
+              <p class="text-[11px] text-charcoal-700/65">${col.items.length} referência(s)</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-full text-[11px] font-semibold shrink-0 ${
+              isSaved
+                ? 'bg-terracotta-500 text-white'
+                : 'bg-charcoal-900 text-paper-50'
+            }">
+              ${isSaved ? 'Salvo ✓' : '+ Salvar'}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleItemInCollection(colId, refId) {
+      const col = state.collections.find(c => c.id === colId);
+      if (!col) return;
+      const idx = col.items.indexOf(refId);
+      if (idx === -1) {
+        col.items.unshift(refId);
+        // Automatically ensure it is also bookmarked in favorites
+        if (!state.favorites.includes(refId)) {
+          state.favorites.unshift(refId);
+        }
+        showToast(`Adicionado à coleção "${col.name}".`, 'folder-heart');
+      } else {
+        col.items.splice(idx, 1);
+        showToast(`Removido da coleção "${col.name}".`, 'folder-minus');
+      }
+      persistState();
+      renderCollectionPickerList();
+      renderApp();
+    }
+
+    function createCollectionFromPicker(e) {
+      e.preventDefault();
+      const input = document.getElementById('picker-new-col-name');
+      const name = input.value.trim();
+      if (!name || !pickerTargetRefId) return;
+
+      const newCol = {
+        id: 'col-' + Date.now(),
+        name,
+        description: 'Coleção personalizada de inspirações capilares.',
+        items: [pickerTargetRefId]
+      };
+      state.collections.unshift(newCol);
+      if (!state.favorites.includes(pickerTargetRefId)) {
+        state.favorites.unshift(pickerTargetRefId);
+      }
+      input.value = '';
+      persistState();
+      renderCollectionPickerList();
+      renderApp();
+      showToast(`Coleção "${name}" criada e item salvo!`, 'sparkles');
+    }
+
+    function openCollectionForm(colId = null) {
+      const modal = document.getElementById('modal-collection-form');
+      const title = document.getElementById('col-form-title');
+      if (colId) {
+        const col = state.collections.find(c => c.id === colId);
+        if (!col) return;
+        title.textContent = 'Editar Coleção';
+        document.getElementById('col-form-id').value = col.id;
+        document.getElementById('col-form-name').value = col.name;
+        document.getElementById('col-form-desc').value = col.description || '';
+      } else {
+        title.textContent = 'Nova Coleção';
+        document.getElementById('col-form-id').value = '';
+        document.getElementById('col-form-name').value = '';
+        document.getElementById('col-form-desc').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons({ root: modal });
+    }
+
+    function closeCollectionForm() {
+      const modal = document.getElementById('modal-collection-form');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCollectionForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('col-form-id').value;
+      const name = document.getElementById('col-form-name').value.trim();
+      const description = document.getElementById('col-form-desc').value.trim();
+      if (!name) return;
+
+      if (id) {
+        const col = state.collections.find(c => c.id === id);
+        if (col) {
+          col.name = name;
+          col.description = description;
+        }
+        showToast('Coleção atualizada.', 'check');
+      } else {
+        state.collections.unshift({
+          id: 'col-' + Date.now(),
+          name,
+          description: description || 'Curadoria pessoal de estilo.',
+          items: []
+        });
+        showToast(`Coleção "${name}" criada.`, 'sparkles');
+      }
+
+      persistState();
+      closeCollectionForm();
+      renderApp();
+    }
+
+    function deleteCollection(colId) {
+      state.collections = state.collections.filter(c => c.id !== colId);
+      if (state.activeCollectionId === colId) {
+        state.activeCollectionId = null;
+      }
+      persistState();
+      renderApp();
+      showToast('Coleção excluída.', 'trash-2');
+    }
+
+    function shareCollection(colId) {
+      const col = state.collections.find(c => c.id === colId);
+      if (!col) return;
+      const itemsText = col.items
+        .map((id, idx) => {
+          const r = getReferenceById(id);
+          return r ? `${idx + 1}. ${r.title} (${r.code}) — ${r.length}, ${r.colorFamily}` : '';
+        })
+        .filter(Boolean)
+        .join('\n');
+
+      const msg = [
+        `📖 Moodboard Capilar: "${col.name}" — HairOS Catálogo`,
+        col.description ? `Nota: ${col.description}` : '',
+        '',
+        itemsText || 'Coleção vazia'
+      ].filter(Boolean).join('\n');
+
+      copyTextSafe(msg, `Moodboard "${col.name}" copiado para compartilhar!`);
+    }
+
+    // -------------------- NAVIGATION RENDER --------------------
+    function renderNavigation() {
+      const favCount = state.favorites.length;
+      const navItems = [
+        { id: 'explore', label: 'Explorar', icon: 'compass' },
+        { id: 'collections', label: `Coleções & Favoritos`, badge: favCount, icon: 'bookmark' },
+        { id: 'guide', label: 'Guia de Referência', icon: 'book-open' }
+      ];
+
+      const renderButtons = () => navItems.map(item => {
+        const isActive = !state.selectedReferenceId && state.activeTab === item.id;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-2 whitespace-nowrap transition ${
+              isActive
+                ? 'bg-charcoal-900 text-paper-50 shadow-xs'
+                : 'text-charcoal-700 hover:bg-paper-200/80 hover:text-charcoal-900'
+            }">
+            <i data-lucide="${item.icon}" class="w-3.5 h-3.5"></i>
+            <span>${item.label}</span>
+            ${typeof item.badge === 'number' ? `
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
+                isActive ? 'bg-terracotta-500 text-white' : 'bg-paper-200 text-charcoal-900'
+              }">${item.badge}</span>
+            ` : ''}
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('desktop-nav').innerHTML = renderButtons();
+      document.getElementById('mobile-nav').innerHTML = renderButtons();
+    }
+
+    // -------------------- PIN CARD COMPONENT --------------------
+    function renderPinCard(item) {
+      const saved = isFavorite(item.id);
+      const fallbackBg = item.swatches?.[0]?.hex || '#E6E0D6';
+
+      return `
+        <article onclick="openReferenceDetail('${item.id}')" class="masonry-item pin-card group cursor-pointer">
+          <div class="relative rounded-2xl overflow-hidden bg-paper-200 shadow-xs border border-charcoal-900/6">
+            <img
+              src="${item.image}"
+              alt="${item.title}"
+              loading="lazy"
+              onerror="handleImageFallback(this, '${item.title.replace(/'/g, '')}', '${fallbackBg}')"
+              class="pin-image w-full ${item.aspect} object-cover block"
+            />
+
+            <!-- Subtle Hover Scrim -->
+            <div class="absolute inset-0 bg-gradient-to-t from-charcoal-900/65 via-charcoal-900/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+
+            <!-- Top Right Quick Favorite Button -->
+            <button
+              onclick="toggleFavorite('${item.id}', event)"
+              title="${saved ? 'Remover dos Favoritos' : 'Salvar nos Favoritos'}"
+              class="absolute top-3 right-3 w-9 h-9 rounded-full flex items-center justify-center transition-all shadow-sm ${
+                saved
+                  ? 'bg-terracotta-500 text-white scale-100'
+                  : 'bg-paper-50/90 text-charcoal-900 hover:bg-paper-50 opacity-95 sm:opacity-0 sm:group-hover:opacity-100'
+              }">
+              <i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-current' : ''}"></i>
+            </button>
+
+            <!-- Top Left Reference Code Pill -->
+            <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-paper-50/90 backdrop-blur-xs text-[10px] font-bold tracking-wider text-charcoal-900 opacity-0 group-hover:opacity-100 transition-opacity">
+              ${item.code}
+            </span>
+
+            <!-- Bottom Hover Actions (+ Coleção & Compartilhar) -->
+            <div class="absolute bottom-3 inset-x-3 flex items-center justify-between gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
+              <button
+                onclick="openCollectionPicker('${item.id}', event)"
+                class="px-3 py-1.5 rounded-full bg-paper-50/95 hover:bg-paper-50 text-charcoal-900 text-[11px] font-semibold flex items-center gap-1.5 shadow-sm transition">
+                <i data-lucide="folder-plus" class="w-3.5 h-3.5 text-terracotta-500"></i>
+                <span>+ Coleção</span>
+              </button>
+
+              <button
+                onclick="shareReference('${item.id}', event)"
+                title="Copiar Ficha para Compartilhar"
+                class="w-8 h-8 rounded-full bg-paper-50/95 hover:bg-paper-50 text-charcoal-900 flex items-center justify-center shadow-sm transition">
+                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Editorial Caption Below Image -->
+          <div class="pt-2.5 px-0.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-serif font-bold text-lg leading-snug text-charcoal-900 group-hover:text-terracotta-600 transition-colors">
+                ${item.title}
+              </h3>
+
+              <!-- Color Swatch Dots -->
+              <div class="flex items-center -space-x-1 shrink-0 pt-1" title="Paleta de tonalidades">
+                ${item.swatches.map(sw => `
+                  <span
+                    class="w-3.5 h-3.5 rounded-full border border-paper-50 shadow-2xs"
+                    style="background-color: ${sw.hex}"
+                    title="${sw.label}"
+                  ></span>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 flex-wrap mt-1 text-[11px] text-charcoal-700/70">
+              <span>${item.length}</span>
+              <span>•</span>
+              <span>${item.texture.split(' ')[0]}</span>
+              <span>•</span>
+              <span class="text-terracotta-600 font-medium">${item.category}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    // -------------------- VIEW 1: EXPLORAR (GALERIA MASONRY & FILTROS) --------------------
+    function renderExploreView() {
+      const results = getFilteredCatalog();
+      const filtersActive = hasActiveFilters();
+
+      const categories = ['Todos', 'Cortes', 'Coloração & Tonalidades', 'Penteados', 'Texturas Naturais'];
+      const lengths = ['Todos', 'Curto', 'Médio', 'Longo'];
+      const textures = ['Todos', 'Liso (1)', 'Ondulado (2A-2C)', 'Cacheado (3A-3C)', 'Crespo (4A-4C)'];
+      const colors = ['Todos', 'Loiros & Platinados', 'Morenas Iluminadas', 'Castanhos & Chocolate', 'Ruivos & Acobreados', 'Grisalhos & Silver'];
+      const styles = ['Todos', 'Minimalista', 'Moderno & Desfiado', 'Clássico & Polido', 'Natural & Orgânico', 'Editorial'];
+
+      return `
+        <div class="fade-in-up space-y-6">
+          <!-- Editorial Hero Strip & Quick Search Chips -->
+          <section class="pt-1 pb-2">
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div>
+                <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-terracotta-500">Atlas Visual Curado</p>
+                <h1 class="font-serif text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight mt-1">
+                  Descubra sua próxima identidade capilar
+                </h1>
+              </div>
+              <p class="text-xs sm:text-sm text-charcoal-700/75 max-w-md leading-relaxed">
+                Explore referências reais de corte, colorimetria e textura natural com fichas técnicas prontas para mostrar ao seu profissional.
+              </p>
+            </div>
+
+            <!-- Quick Search Suggestions Chips -->
+            <div class="mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <span class="text-[11px] font-semibold text-charcoal-700/60 shrink-0 mr-1">Sugestões:</span>
+              ${QUICK_SUGGESTIONS.map(chip => {
+                const isSelected = (state.searchQuery || '').toLowerCase() === chip.toLowerCase();
+                return `
+                  <button onclick="applyQuickChip('${chip}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition ${
+                      isSelected
+                        ? 'bg-terracotta-500 text-white border-terracotta-500'
+                        : 'bg-paper-50 hover:bg-paper-200/80 text-charcoal-800 border-charcoal-900/10'
+                    }">
+                    ${chip}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- Multi-dimensional Discovery Filter Bar -->
+          <section class="bg-paper-50 rounded-3xl p-4 sm:p-5 border border-charcoal-900/8 shadow-2xs space-y-4">
+            <!-- Primary Category Tabs -->
+            <div class="flex items-center justify-between gap-3 flex-wrap border-b border-charcoal-900/6 pb-3.5">
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${categories.map(cat => {
+                  const active = state.filters.category === cat;
+                  return `
+                    <button onclick="setFilter('category', '${cat}')"
+                      class="px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                        active
+                          ? 'bg-charcoal-900 text-paper-50 shadow-xs'
+                          : 'bg-paper-100 hover:bg-paper-200 text-charcoal-800'
+                      }">
+                      ${cat}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="flex items-center gap-3 text-xs ml-auto">
+                <span class="text-charcoal-700/70 font-medium">
+                  <strong class="text-charcoal-900">${results.length}</strong> ${results.length === 1 ? 'referência encontrada' : 'referências encontradas'}
+                </span>
+                ${filtersActive ? `
+                  <button onclick="resetAllFilters()" class="text-terracotta-600 hover:text-terracotta-500 font-semibold flex items-center gap-1 underline">
+                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                    <span>Limpar filtros</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Granular Refinement Selectors -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Comprimento -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-charcoal-700/65 mb-1">Comprimento</label>
+                <select onchange="setFilter('length', this.value)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-paper-100 border border-charcoal-900/10 text-xs font-semibold text-charcoal-900 focus:outline-none focus:border-terracotta-500">
+                  ${lengths.map(l => `<option value="${l}" ${state.filters.length === l ? 'selected' : ''}>${l === 'Todos' ? 'Todos os comprimentos' : l}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Curvatura / Tipo -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-charcoal-700/65 mb-1">Tipo de Fio / Curvatura</label>
+                <select onchange="setFilter('texture', this.value)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-paper-100 border border-charcoal-900/10 text-xs font-semibold text-charcoal-900 focus:outline-none focus:border-terracotta-500">
+                  ${textures.map(t => `<option value="${t}" ${state.filters.texture === t ? 'selected' : ''}>${t === 'Todos' ? 'Todas as curvaturas' : t}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Coloração -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-charcoal-700/65 mb-1">Coloração & Tonalidade</label>
+                <select onchange="setFilter('colorFamily', this.value)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-paper-100 border border-charcoal-900/10 text-xs font-semibold text-charcoal-900 focus:outline-none focus:border-terracotta-500">
+                  ${colors.map(c => `<option value="${c}" ${state.filters.colorFamily === c ? 'selected' : ''}>${c === 'Todos' ? 'Todas as tonalidades' : c}</option>`).join('')}
+                </select>
+              </div>
+
+              <!-- Estilo & Formato -->
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-charcoal-700/65 mb-1">Estilo & Acabamento</label>
+                <select onchange="setFilter('style', this.value)"
+                  class="w-full px-3.5 py-2 rounded-xl bg-paper-100 border border-charcoal-900/10 text-xs font-semibold text-charcoal-900 focus:outline-none focus:border-terracotta-500">
+                  ${styles.map(s => `<option value="${s}" ${state.filters.style === s ? 'selected' : ''}>${s === 'Todos' ? 'Todos os estilos' : s}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Masonry Discovery Gallery -->
+          ${results.length > 0 ? `
+            <section class="masonry-grid pt-1">
+              ${results.map(item => renderPinCard(item)).join('')}
+            </section>
+          ` : `
+            <!-- Welcoming Editorial Empty State -->
+            <section class="bg-paper-50 rounded-3xl border border-charcoal-900/8 p-12 text-center max-w-xl mx-auto my-8">
+              <div class="w-14 h-14 rounded-full bg-terracotta-100 text-terracotta-500 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+              </div>
+              <h2 class="font-serif text-2xl font-bold text-charcoal-900">Nenhuma referência corresponde a essa combinação</h2>
+              <p class="text-xs sm:text-sm text-charcoal-700/75 mt-2 leading-relaxed">
+                Experimente ampliar um dos filtros de comprimento ou curvatura, ou explore nossas sugestões editoriais abaixo.
+              </p>
+              <button onclick="resetAllFilters()" class="mt-6 px-6 py-3 rounded-full bg-charcoal-900 hover:bg-terracotta-500 text-paper-50 text-xs font-semibold transition">
+                Explorar todo o catálogo
+              </button>
+            </section>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------- VIEW 2: PÁGINA INDIVIDUAL DA REFERÊNCIA --------------------
+    function setDetailImageFilter(mode) {
+      detailImageFilter = mode;
+      renderMainViewport();
+    }
+
+    function openLightbox(src) {
+      const box = document.getElementById('image-lightbox');
+      const img = document.getElementById('lightbox-img');
+      if (!box || !img) return;
+      img.src = src;
+      box.classList.remove('hidden');
+      box.classList.add('flex');
+      lucide.createIcons({ root: box });
+    }
+
+    function closeLightbox() {
+      const box = document.getElementById('image-lightbox');
+      if (box) {
+        box.classList.add('hidden');
+        box.classList.remove('flex');
+      }
+    }
+
+    function renderReferenceDetailView(refId) {
+      const ref = getReferenceById(refId);
+      if (!ref) {
+        state.selectedReferenceId = null;
+        return renderExploreView();
+      }
+
+      const saved = isFavorite(ref.id);
+      const savedInCollections = state.collections.filter(c => c.items.includes(ref.id));
+
+      // Filter CSS for visual study (Natural Light, Golden Glow, Contrast/Shape B&W)
+      const imgFilterStyle =
+        detailImageFilter === 'warm'
+          ? 'filter: sepia(0.14) saturate(1.15) brightness(1.02);'
+          : detailImageFilter === 'bw'
+          ? 'filter: grayscale(1) contrast(1.08);'
+          : '';
+
+      // Related references (same category or colorFamily or texture)
+      const related = HAIR_CATALOG.filter(
+        item =>
+          item.id !== ref.id &&
+          (item.category === ref.category || item.colorFamily === ref.colorFamily || item.texture === ref.texture)
+      ).slice(0, 4);
+
+      return `
+        <div class="fade-in-up space-y-12" id="printable-reference-area">
+          <!-- Back & Breadcrumb Bar -->
+          <div class="flex items-center justify-between gap-4 no-print">
+            <button onclick="closeReferenceDetail()"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-paper-50 hover:bg-paper-200 border border-charcoal-900/10 text-xs font-semibold text-charcoal-900 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>Voltar à galeria</span>
+            </button>
+
+            <div class="flex items-center gap-2 text-xs text-charcoal-700/65">
+              <span>${ref.category}</span>
+              <span>/</span>
+              <span class="font-bold text-charcoal-900">${ref.code}</span>
+            </div>
+          </div>
+
+          <!-- Split-Screen Editorial Reference Card -->
+          <div class="bg-paper-50 rounded-[32px] border border-charcoal-900/8 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left Column: Protagonist Photography & Visual Study Controls -->
+            <div class="lg:col-span-6 bg-paper-200/60 p-4 sm:p-7 flex flex-col justify-between">
+              <div class="relative rounded-2xl overflow-hidden bg-paper-200 shadow-md group">
+                <img
+                  src="${ref.image}"
+                  alt="${ref.title}"
+                  style="${imgFilterStyle}"
+                  onerror="handleImageFallback(this, '${ref.title.replace(/'/g, '')}', '${ref.swatches?.[0]?.hex || '#E6E0D6'}')"
+                  class="w-full max-h-[680px] object-cover transition-all duration-500"
+                />
+
+                <button onclick="openLightbox('${ref.image}')" title="Ampliar em Tela Cheia"
+                  class="no-print absolute bottom-4 right-4 px-3.5 py-2 rounded-full bg-paper-50/95 hover:bg-paper-50 text-charcoal-900 text-xs font-semibold flex items-center gap-1.5 shadow-md transition">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                  <span>Tela cheia</span>
+                </button>
+              </div>
+
+              <!-- Visual Study Controls (Light & Silhouette Check) -->
+              <div class="no-print mt-4 flex flex-wrap items-center justify-between gap-2 pt-2">
+                <span class="text-[11px] font-semibold text-charcoal-700/70">Estudo visual da referência:</span>
+                <div class="inline-flex p-1 rounded-full bg-paper-50 border border-charcoal-900/8">
+                  <button onclick="setDetailImageFilter('normal')"
+                    class="px-3 py-1 rounded-full text-[11px] font-semibold transition ${detailImageFilter === 'normal' ? 'bg-charcoal-900 text-paper-50' : 'text-charcoal-700'}">
+                    Luz Original
+                  </button>
+                  <button onclick="setDetailImageFilter('warm')"
+                    class="px-3 py-1 rounded-full text-[11px] font-semibold transition ${detailImageFilter === 'warm' ? 'bg-charcoal-900 text-paper-50' : 'text-charcoal-700'}">
+                    Luz Dourada
+                  </button>
+                  <button onclick="setDetailImageFilter('bw')"
+                    class="px-3 py-1 rounded-full text-[11px] font-semibold transition ${detailImageFilter === 'bw' ? 'bg-charcoal-900 text-paper-50' : 'text-charcoal-700'}">
+                    Silhueta & Corte (P&B)
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Editorial Narrative & Salon Communication Sheet -->
+            <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between space-y-7">
+              <div class="space-y-5">
+                <!-- Category & Code -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-terracotta-500">
+                    ${ref.category} • ${ref.code}
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-paper-200 text-charcoal-800 text-[11px] font-semibold">
+                    ${ref.style}
+                  </span>
+                </div>
+
+                <!-- Title & Editorial Description -->
+                <div>
+                  <h1 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 leading-tight">
+                    ${ref.title}
+                  </h1>
+                  <p class="mt-3 text-sm text-charcoal-700/85 leading-relaxed">
+                    ${ref.editorialNote}
+                  </p>
+                </div>
+
+                <!-- Action Bar: Save, Add to Collection, Share, Print -->
+                <div class="no-print flex flex-wrap items-center gap-2.5 pt-1">
+                  <button onclick="toggleFavorite('${ref.id}')"
+                    class="px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 border transition ${
+                      saved
+                        ? 'bg-terracotta-500 text-white border-terracotta-500 shadow-xs'
+                        : 'bg-paper-100 hover:bg-paper-200 text-charcoal-900 border-charcoal-900/12'
+                    }">
+                    <i data-lucide="heart" class="w-4 h-4 ${saved ? 'fill-current' : ''}"></i>
+                    <span>${saved ? 'Salvo nos Favoritos' : 'Favoritar'}</span>
+                  </button>
+
+                  <button onclick="openCollectionPicker('${ref.id}')"
+                    class="px-4 py-2.5 rounded-full bg-charcoal-900 hover:bg-terracotta-500 text-paper-50 text-xs font-semibold flex items-center gap-2 transition shadow-xs">
+                    <i data-lucide="folder-plus" class="w-4 h-4"></i>
+                    <span>${savedInCollections.length ? `Em ${savedInCollections.length} coleção(ões)` : 'Adicionar à Coleção'}</span>
+                  </button>
+
+                  <button onclick="shareReference('${ref.id}')"
+                    class="px-4 py-2.5 rounded-full bg-paper-100 hover:bg-paper-200 text-charcoal-900 border border-charcoal-900/12 text-xs font-semibold flex items-center gap-2 transition">
+                    <i data-lucide="share-2" class="w-4 h-4 text-terracotta-500"></i>
+                    <span>Copiar Ficha</span>
+                  </button>
+
+                  <button onclick="window.print()" title="Imprimir ou Salvar PDF"
+                    class="p-2.5 rounded-full bg-paper-100 hover:bg-paper-200 text-charcoal-900 border border-charcoal-900/12 transition">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <!-- Salon Communication Technical Sheet -->
+                <div class="rounded-2xl bg-paper-100 border border-charcoal-900/8 p-5 space-y-4">
+                  <div class="flex items-center justify-between border-b border-charcoal-900/8 pb-3">
+                    <div class="flex items-center gap-2">
+                      <i data-lucide="scissors" class="w-4 h-4 text-terracotta-500"></i>
+                      <h2 class="font-serif text-xl font-bold text-charcoal-900">Ficha de Referência para o Profissional</h2>
+                    </div>
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-charcoal-700/60">Levar ao salão</span>
+                  </div>
+
+                  <!-- Color Swatches Row -->
+                  <div>
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-charcoal-700/65 mb-2">Paleta de Tonalidades & Alturas de Tom</p>
+                    <div class="flex flex-wrap gap-2">
+                      ${ref.swatches.map(sw => `
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-paper-50 border border-charcoal-900/8">
+                          <span class="w-4 h-4 rounded-full border border-charcoal-900/15 shrink-0" style="background-color: ${sw.hex}"></span>
+                          <span class="text-xs font-medium text-charcoal-900">${sw.label}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Technical Specs Grid -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs pt-1">
+                    <div class="p-3 rounded-xl bg-paper-50 border border-charcoal-900/6">
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-terracotta-600">Comprimento & Base do Corte</p>
+                      <p class="font-bold text-charcoal-900 mt-0.5">${ref.length}</p>
+                      <p class="text-charcoal-700/80 mt-1 leading-relaxed">${ref.techSheet.cutBase}</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-paper-50 border border-charcoal-900/6">
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-terracotta-600">Técnica de Coloração</p>
+                      <p class="font-bold text-charcoal-900 mt-0.5">${ref.colorFamily}</p>
+                      <p class="text-charcoal-700/80 mt-1 leading-relaxed">${ref.techSheet.colorTechnique}</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-paper-50 border border-charcoal-900/6">
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-terracotta-600">Textura & Finalização</p>
+                      <p class="font-bold text-charcoal-900 mt-0.5">${ref.texture}</p>
+                      <p class="text-charcoal-700/80 mt-1 leading-relaxed">${ref.techSheet.styling}</p>
+                    </div>
+
+                    <div class="p-3 rounded-xl bg-paper-50 border border-charcoal-900/6">
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-terracotta-600">Harmonização & Manutenção</p>
+                      <p class="text-charcoal-700/85 mt-1 leading-relaxed"><strong>Rosto:</strong> ${ref.techSheet.faceShapes}</p>
+                      <p class="text-charcoal-700/85 mt-1 leading-relaxed"><strong>Rotina:</strong> ${ref.techSheet.maintenance}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Searchable Keywords -->
+              <div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-charcoal-900/6 no-print">
+                <span class="text-[11px] text-charcoal-700/60 mr-1">Tags:</span>
+                ${ref.tags.map(t => `
+                  <button onclick="applyQuickChip('${t}')" class="px-2.5 py-1 rounded-full bg-paper-100 hover:bg-paper-200 text-[11px] text-charcoal-800 transition">
+                    #${t}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Related Inspirations Section -->
+          ${related.length > 0 ? `
+            <section class="no-print pt-4">
+              <div class="flex items-end justify-between mb-6">
+                <div>
+                  <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-terracotta-500">Continue Explorando</p>
+                  <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal-900 mt-0.5">Inspirações Relacionadas</h2>
+                </div>
+                <button onclick="closeReferenceDetail()" class="text-xs font-semibold text-terracotta-600 hover:underline">
+                  Ver galeria completa →
+                </button>
+              </div>
+
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                ${related.map(item => `
+                  <article onclick="openReferenceDetail('${item.id}')" class="pin-card group cursor-pointer">
+                    <div class="relative rounded-2xl overflow-hidden bg-paper-200 border border-charcoal-900/6">
+                      <img
+                        src="${item.image}"
+                        alt="${item.title}"
+                        onerror="handleImageFallback(this, '${item.title.replace(/'/g, '')}')"
+                        class="pin-image w-full aspect-[3/4] object-cover"
+                      />
+                    </div>
+                    <h3 class="font-serif font-bold text-base text-charcoal-900 group-hover:text-terracotta-600 transition mt-2 leading-snug">
+                      ${item.title}
+                    </h3>
+                    <p class="text-[11px] text-charcoal-700/65 mt-0.5">${item.length} • ${item.colorFamily}</p>
+                  </article>
+                `).join('')}
+              </div>
+            </section>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // -------------------- VIEW 3: COLEÇÕES & FAVORITOS --------------------
+    function openCollectionDetail(colId) {
+      state.activeCollectionId = colId;
+      persistState();
+      renderApp();
+    }
+
+    function closeCollectionDetail() {
+      state.activeCollectionId = null;
+      persistState();
+      renderApp();
+    }
+
+    function renderCollectionsView() {
+      // Sub-view: Inside a specific Collection
+      if (state.activeCollectionId) {
+        const col = state.collections.find(c => c.id === state.activeCollectionId);
+        if (!col) {
+          state.activeCollectionId = null;
+          return renderCollectionsView();
+        }
+        const items = col.items.map(id => getReferenceById(id)).filter(Boolean);
+
+        return `
+          <div class="fade-in-up space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <button onclick="closeCollectionDetail()"
+                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-paper-50 hover:bg-paper-200 border border-charcoal-900/10 text-xs font-semibold self-start">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Todas as coleções</span>
+              </button>
+
+              <div class="flex items-center gap-2">
+                <button onclick="shareCollection('${col.id}')" class="px-4 py-2 rounded-full bg-paper-50 hover:bg-paper-200 border border-charcoal-900/10 text-xs font-semibold flex items-center gap-1.5">
+                  <i data-lucide="share-2" class="w-3.5 h-3.5 text-terracotta-500"></i>
+                  <span>Compartilhar Moodboard</span>
+                </button>
+                <button onclick="openCollectionForm('${col.id}')" class="px-4 py-2 rounded-full bg-paper-50 hover:bg-paper-200 border border-charcoal-900/10 text-xs font-semibold">
+                  Editar
+                </button>
+                <button onclick="deleteCollection('${col.id}')" class="px-3.5 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold">
+                  Excluir
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-paper-50 rounded-3xl p-6 sm:p-8 border border-charcoal-900/8">
+              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta-500">Pasta de Inspiração</span>
+              <h1 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal-900 mt-1">${col.name}</h1>
+              <p class="text-xs sm:text-sm text-charcoal-700/75 mt-1.5 max-w-2xl">${col.description || ''}</p>
+              <p class="text-xs font-semibold text-charcoal-900 mt-3">${items.length} referência(s) salva(s)</p>
+            </div>
+
+            ${items.length > 0 ? `
+              <div class="masonry-grid">
+                ${items.map(item => renderPinCard(item)).join('')}
+              </div>
+            ` : `
+              <div class="bg-paper-50 rounded-3xl p-12 text-center border border-charcoal-900/8 max-w-lg mx-auto">
+                <p class="font-serif text-2xl font-bold text-charcoal-900">Esta coleção ainda está vazia</p>
+                <p class="text-xs text-charcoal-700/75 mt-2">Explore a galeria e clique em "+ Coleção" nos visuais que mais combinam com você.</p>
+                <button onclick="navigateTo('explore')" class="mt-5 px-5 py-2.5 rounded-full bg-charcoal-900 text-paper-50 text-xs font-semibold">
+                  Explorar Inspirações
+                </button>
+              </div>
+            `}
+          </div>
+        `;
+      }
+
+      // Main Collections & Favorites Overview
+      const favoriteItems = state.favorites.map(id => getReferenceById(id)).filter(Boolean);
+
+      return `
+        <div class="fade-in-up space-y-10">
+          <!-- Header -->
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-terracotta-500">Sua Curadoria Pessoal</p>
+              <h1 class="font-serif text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight mt-1">
+                Coleções & Favoritos
+              </h1>
+            </div>
+
+            <button onclick="openCollectionForm()" class="px-5 py-3 rounded-full bg-charcoal-900 hover:bg-terracotta-500 text-paper-50 text-xs font-semibold flex items-center gap-2 self-start transition shadow-xs">
+              <i data-lucide="folder-plus" class="w-4 h-4"></i>
+              <span>Nova Coleção</span>
+            </button>
+          </div>
+
+          <!-- Personal Collections Grid -->
+          <section>
+            <h2 class="font-serif text-2xl font-bold text-charcoal-900 mb-4">Minhas Pastas Temáticas (${state.collections.length})</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              ${state.collections.map(col => {
+                const thumbs = col.items.slice(0, 3).map(id => getReferenceById(id)).filter(Boolean);
+                return `
+                  <div onclick="openCollectionDetail('${col.id}')"
+                    class="group cursor-pointer bg-paper-50 rounded-3xl p-4 border border-charcoal-900/8 hover:border-terracotta-500/40 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between">
+                    <!-- 3-Image Collage Preview -->
+                    <div class="grid grid-cols-3 gap-1.5 h-40 rounded-2xl overflow-hidden bg-paper-200">
+                      ${[0, 1, 2].map(idx => {
+                        const ref = thumbs[idx];
+                        if (ref) {
+                          return `<img src="${ref.image}" onerror="handleImageFallback(this, '${ref.title.replace(/'/g, '')}')" alt="${ref.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />`;
+                        }
+                        return `<div class="w-full h-full bg-paper-200/80 flex items-center justify-center text-charcoal-700/25"><i data-lucide="sparkles" class="w-4 h-4"></i></div>`;
+                      }).join('')}
+                    </div>
+
+                    <div class="pt-4 px-1 flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <h3 class="font-serif text-xl font-bold text-charcoal-900 group-hover:text-terracotta-600 transition truncate">
+                          ${col.name}
+                        </h3>
+                        <p class="text-xs text-charcoal-700/70 line-clamp-1 mt-0.5">${col.description || 'Coleção pessoal'}</p>
+                        <p class="text-[11px] font-semibold text-terracotta-600 mt-2">${col.items.length} referência(s)</p>
+                      </div>
+
+                      <button onclick="event.stopPropagation(); shareCollection('${col.id}')" title="Compartilhar Coleção"
+                        class="p-2 rounded-full bg-paper-100 hover:bg-paper-200 text-charcoal-800 shrink-0">
+                        <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+
+          <!-- All Saved Favorites Masonry -->
+          <section class="pt-4 border-t border-charcoal-900/8">
+            <div class="flex items-center justify-between mb-5">
+              <div>
+                <h2 class="font-serif text-2xl font-bold text-charcoal-900">Todas as Referências Favoritas (${favoriteItems.length})</h2>
+                <p class="text-xs text-charcoal-700/70">Clique em qualquer cartão para abrir a ficha técnica completa</p>
+              </div>
+            </div>
+
+            ${favoriteItems.length > 0 ? `
+              <div class="masonry-grid">
+                ${favoriteItems.map(item => renderPinCard(item)).join('')}
+              </div>
+            ` : `
+              <div class="bg-paper-50 rounded-3xl p-12 text-center border border-charcoal-900/8 max-w-lg mx-auto">
+                <i data-lucide="heart" class="w-8 h-8 text-terracotta-400 mx-auto mb-3"></i>
+                <p class="font-serif text-2xl font-bold text-charcoal-900">Nenhum favorito salvo ainda</p>
+                <p class="text-xs text-charcoal-700/75 mt-1.5">Toque no ícone de coração em qualquer inspiração para salvá-la aqui.</p>
+                <button onclick="navigateTo('explore')" class="mt-5 px-5 py-2.5 rounded-full bg-charcoal-900 text-paper-50 text-xs font-semibold">
+                  Explorar Galeria
+                </button>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------- VIEW 4: GUIA DE REFERÊNCIA & PALETAS --------------------
+    function renderGuideView() {
+      const palettes = [
+        {
+          name: 'Morenas Iluminadas (Avelã & Mel)',
+          filterVal: 'Morenas Iluminadas',
+          desc: 'Preserva o fundo castanho natural com pontos de luz quentes que iluminam o contorno sem exigir retoque mensal.',
+          tones: ['#3B281E', '#75533E', '#B08456', '#D4AC7D']
+        },
+        {
+          name: 'Loiros Manteiga & Champagne',
+          filterVal: 'Loiros & Platinados',
+          desc: 'Nuances cremosas, peroladas e neutras com raiz esfumada para crescimento suave e sofisticação luminosa.',
+          tones: ['#7A6855', '#C7B08E', '#E3D0B2', '#F2E8D7']
+        },
+        {
+          name: 'Ruivos Acobreados & Strawberry',
+          filterVal: 'Ruivos & Acobreados',
+          desc: 'Do cobre vibrante ao pêssego dourado, trazendo calor, brilho intenso e personalidade editorial.',
+          tones: ['#8E3B1E', '#B5582E', '#D17A4B', '#E5A87F']
+        },
+        {
+          name: 'Castanhos Gloss & Expresso',
+          filterVal: 'Castanhos & Chocolate',
+          desc: 'Profundidade monocromática com selagem ácida para máximo reflexo de luz e aparência de fio encorpado.',
+          tones: ['#1F1815', '#36261E', '#54382A', '#73513F']
+        }
+      ];
+
+      return `
+        <div class="fade-in-up space-y-10 max-w-5xl mx-auto">
+          <div class="text-center max-w-2xl mx-auto pt-2">
+            <p class="text-[11px] font-bold uppercase tracking-[0.22em] text-terracotta-500">Consultoria Visual</p>
+            <h1 class="font-serif text-3xl sm:text-5xl font-bold text-charcoal-900 tracking-tight mt-1">
+              Como comunicar sua referência ao cabeleireiro
+            </h1>
+            <p class="text-xs sm:text-sm text-charcoal-700/75 mt-3 leading-relaxed">
+              Uma boa referência visual traduz movimento, altura de tom e manutenção. Use este guia para alinhar expectativas com precisão na cadeira do salão.
+            </p>
+          </div>
+
+          <!-- 3 Pillars of Salon Communication -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-paper-50 rounded-3xl p-6 border border-charcoal-900/8 space-y-2.5">
+              <span class="w-9 h-9 rounded-full bg-terracotta-100 text-terracotta-600 font-serif font-bold text-lg flex items-center justify-center">01</span>
+              <h3 class="font-serif text-xl font-bold text-charcoal-900">Separe Corte de Cor</h3>
+              <p class="text-xs text-charcoal-700/80 leading-relaxed">
+                Você pode amar o caimento de uma foto e a tonalidade de outra. Salve ambas em uma coleção temática para mostrar cada elemento separadamente.
+              </p>
+            </div>
+
+            <div class="bg-paper-50 rounded-3xl p-6 border border-charcoal-900/8 space-y-2.5">
+              <span class="w-9 h-9 rounded-full bg-terracotta-100 text-terracotta-600 font-serif font-bold text-lg flex items-center justify-center">02</span>
+              <h3 class="font-serif text-xl font-bold text-charcoal-900">Observe a Curvatura Real</h3>
+              <p class="text-xs text-charcoal-700/80 leading-relaxed">
+                Filtre referências pelo seu tipo de fio (Liso, Ondulado, Cacheado ou Crespo) para visualizar o comportamento real do corte no dia a dia.
+              </p>
+            </div>
+
+            <div class="bg-paper-50 rounded-3xl p-6 border border-charcoal-900/8 space-y-2.5">
+              <span class="w-9 h-9 rounded-full bg-terracotta-100 text-terracotta-600 font-serif font-bold text-lg flex items-center justify-center">03</span>
+              <h3 class="font-serif text-xl font-bold text-charcoal-900">Alinhe a Manutenção</h3>
+              <p class="text-xs text-charcoal-700/80 leading-relaxed">
+                Cada ficha técnica do HairOS Catálogo indica a frequência recomendada de retoque de raiz, matização ou corte para caber na sua rotina.
+              </p>
+            </div>
+          </div>
+
+          <!-- Curated Color Palettes Explorer -->
+          <section class="bg-paper-50 rounded-3xl p-6 sm:p-8 border border-charcoal-900/8 space-y-6">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-terracotta-500">Cartela Editorial</span>
+              <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal-900 mt-0.5">Famílias de Coloração em Destaque</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${palettes.map(p => `
+                <div class="p-5 rounded-2xl bg-paper-100 border border-charcoal-900/6 flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center gap-2 mb-3">
+                      ${p.tones.map(hex => `<span class="w-7 h-7 rounded-full border border-paper-50 shadow-2xs" style="background-color: ${hex}"></span>`).join('')}
+                    </div>
+                    <h3 class="font-serif text-xl font-bold text-charcoal-900">${p.name}</h3>
+                    <p class="text-xs text-charcoal-700/80 mt-1.5 leading-relaxed">${p.desc}</p>
+                  </div>
+
+                  <button onclick="state.filters.colorFamily='${p.filterVal}'; navigateTo('explore')"
+                    class="self-start text-xs font-semibold text-terracotta-600 hover:text-terracotta-500 flex items-center gap-1.5">
+                    <span>Explorar referências nesta paleta</span>
+                    <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // -------------------- MAIN RENDER CONTROLLER --------------------
+    function renderMainViewport() {
+      const viewport = document.getElementById('main-viewport');
+      if (!viewport) return;
+
+      if (state.selectedReferenceId) {
+        viewport.innerHTML = renderReferenceDetailView(state.selectedReferenceId);
+      } else if (state.activeTab === 'collections') {
+        viewport.innerHTML = renderCollectionsView();
+      } else if (state.activeTab === 'guide') {
+        viewport.innerHTML = renderGuideView();
+      } else {
+        viewport.innerHTML = renderExploreView();
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderApp() {
+      renderNavigation();
+      updateSearchClearBtn();
+      renderMainViewport();
+    }
+
+    // Keyboard ESC handler for modals/lightbox
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeCollectionPicker();
+        closeCollectionForm();
+      }
+    });
+
+    // Bootstrap
+    window.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('global-search-input');
+      if (searchInput && state.searchQuery) {
+        searchInput.value = state.searchQuery;
+      }
+      renderApp();
+    });
+  </script>
+</body>
+</html>
